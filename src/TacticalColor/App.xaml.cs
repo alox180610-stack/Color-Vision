@@ -24,10 +24,10 @@ namespace TacticalColor
 
         protected override void OnStartup(StartupEventArgs e)
         {
-            _mutex = new Mutex(true, "TacticalColor.SingleInstance", out bool created);
+            _mutex = new Mutex(true, "ColorVision.SingleInstance", out bool created);
             if (!created)
             {
-                MessageBox.Show("Tactical Color est déjà lancé (voir la zone de notification).", "Tactical Color");
+                MessageBox.Show("Color Vision est déjà lancé (voir la zone de notification).", "Color Vision");
                 Shutdown();
                 return;
             }
@@ -41,7 +41,7 @@ namespace TacticalColor
                 try { File.AppendAllText(Path.Combine(AppPaths.Root, "crash.log"), $"{DateTime.Now:o}\n{ex.Exception}\n\n"); } catch { }
                 try { _splash?.Close(); } catch { }
                 Cleanup();
-                MessageBox.Show("Erreur inattendue. Les réglages d'affichage ont été restaurés.\n\n" + ex.Exception.Message, "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Erreur inattendue. Les réglages d'affichage ont été restaurés.\n\n" + ex.Exception.Message, "Color Vision", MessageBoxButton.OK, MessageBoxImage.Error);
                 ex.Handled = true;
                 Shutdown(1);
             };
@@ -94,11 +94,11 @@ namespace TacticalColor
                 g.FillEllipse(dark, 10, 10, 12, 12);
             }
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Ouvrir Tactical Color", null, (_, _) => ShowMain());
+            menu.Items.Add("Ouvrir Color Vision", null, (_, _) => ShowMain());
             menu.Items.Add("Activer / désactiver les filtres", null, (_, _) => _vm!.FiltersEnabled = !_vm.FiltersEnabled);
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("Quitter (restaure l'affichage)", null, (_, _) => QuitApp());
-            _tray = new Forms.NotifyIcon { Icon = Drawing.Icon.FromHandle(bmp.GetHicon()), Text = "Tactical Color", Visible = true, ContextMenuStrip = menu };
+            _tray = new Forms.NotifyIcon { Icon = Drawing.Icon.FromHandle(bmp.GetHicon()), Text = "Color Vision", Visible = true, ContextMenuStrip = menu };
             _tray.DoubleClick += (_, _) => ShowMain();
         }
 

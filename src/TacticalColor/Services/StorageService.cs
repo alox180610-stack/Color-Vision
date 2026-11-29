@@ -71,31 +71,41 @@ namespace TacticalColor.Services
             return p;
         }
 
-        /// <summary>Noms des anciens profils d'usine, remplacés une seule fois par ceux ci-dessous.</summary>
+        /// <summary>Version des profils d'usine. Augmenter ce numéro réinstalle la liste ci-dessous.</summary>
+        public const int FactoryVersion = 2;
+
+        /// <summary>Noms déjà portés par un profil d'usine : ils sont remplacés lors d'une mise à jour.</summary>
         public static readonly string[] LegacyFactoryNames =
         {
             "Default", "Fortnite Competitive", "Fortnite Bright", "Rust", "Valorant", "Custom Profile",
+            "Jeu", "Média", "Désaturé", "Froid", "Chaud", "Mode nuit",
         };
 
-        /// <summary>Points de départ à ajuster selon votre écran et votre goût. Ce ne sont pas des réglages « officiels ».</summary>
+        /// <summary>
+        /// Points de départ à ajuster selon votre écran et votre goût. Ce ne sont pas des réglages « officiels ».
+        /// Rappel : la saturation passe par Windows et agit sur tout le bureau, et elle n'est pas
+        /// appliquée dans les jeux en plein écran exclusif.
+        /// </summary>
         public static List<Profile> FactoryProfiles()
         {
             static Profile P(string name, string desc, Action<ColorSettings> f)
             { var p = new Profile { Name = name, Description = desc }; f(p.Settings); return p; }
             return new List<Profile>
             {
-                P("Jeu", "Contraste et ombres relevés pour mieux distinguer les silhouettes.",
-                    s => { s.Contrast = 12; s.Saturation = 20; s.Shadows = 32; s.Gamma = 1.12; s.Clarity = 15; }),
-                P("Média", "Léger renfort de contraste et de couleur pour les films et les vidéos.",
-                    s => { s.Contrast = 8; s.Saturation = 10; s.Highlights = -6; s.Gamma = 1.02; }),
-                P("Désaturé", "Image presque en noir et blanc, couleurs très atténuées.",
-                    s => { s.Saturation = -70; s.Contrast = 5; }),
-                P("Froid", "Blancs tirés vers le bleu.",
-                    s => { s.Temperature = -28; s.Tint = -4; }),
-                P("Chaud", "Blancs tirés vers l'orange.",
-                    s => { s.Temperature = 30; s.Tint = 3; }),
-                P("Mode nuit", "Moins lumineux et plus chaud, pour une utilisation le soir.",
-                    s => { s.Brightness = -18; s.Temperature = 42; s.Saturation = -10; s.Gamma = 1.05; }),
+                P("Jeu", "Couleurs très marquées et ombres relevées : le décor ressort, les silhouettes se détachent.",
+                    s => { s.Saturation = 90; s.Contrast = 12; s.Shadows = 32; s.Gamma = 1.08;
+                           s.Clarity = 18; s.Highlights = -18; }),
+                P("Média", "Films et vidéos : couleurs un peu plus riches, hautes lumières retenues, noirs préservés.",
+                    s => { s.Saturation = 20; s.Contrast = 7; s.Shadows = 4; s.Highlights = -8; s.Clarity = 8; }),
+                P("Désaturé", "Presque noir et blanc : il ne reste qu'un soupçon de couleur.",
+                    s => { s.Saturation = -80; s.Contrast = 6; s.Clarity = 10; s.Highlights = -6; }),
+                P("Froid", "Blancs tirés vers le bleu, sans perdre de luminosité.",
+                    s => { s.Temperature = -30; s.Exposure = 10; s.Saturation = 8; s.Highlights = -6; }),
+                P("Chaud", "Blancs tirés vers l'orange, sans perdre de luminosité.",
+                    s => { s.Temperature = 28; s.Exposure = 7; s.Saturation = 8; s.Highlights = -4; }),
+                P("Mode nuit", "Pour le soir : nettement plus chaud, moins lumineux, hautes lumières adoucies.",
+                    s => { s.Temperature = 48; s.Exposure = -14; s.Brightness = -8; s.Saturation = -12;
+                           s.Highlights = -18; s.Gamma = 1.04; }),
             };
         }
     }

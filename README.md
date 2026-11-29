@@ -1,4 +1,4 @@
-# Tactical Color
+# Color Vision
 
 Application Windows 10/11 (WPF, .NET 10) qui modifie réellement le rendu des couleurs de l'écran, écran par écran.
 
@@ -39,7 +39,7 @@ Bouton "Restaurer Windows" (menu latéral), page Réglages, ou simplement quitte
 
 ## Données locales
 
-`%APPDATA%\TacticalColor` : `state.json`, `profiles.json`, `luts\*.cube`, `crash.log`.
+`%APPDATA%\ColorVision` : `state.json`, `profiles.json`, `luts\*.cube`, `crash.log`.
 
 ## Structure
 

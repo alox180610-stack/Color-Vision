@@ -22,6 +22,8 @@ namespace TacticalColor.ViewModels
         readonly HashSet<MonitorInfo> _pending = new();
         readonly DispatcherTimer _applyTimer, _saveTimer, _reapplyTimer;
         HotkeyService? _hotkeys;
+        Window? _window;
+        bool _previewDirty;
         MonitorInfo? _selected;
         Profile? _selectedProfile;
         string _status = "Prêt", _profileName = "";
@@ -113,6 +115,7 @@ namespace TacticalColor.ViewModels
                 _engine.FiltersEnabled = value;
                 _state.FiltersEnabled = value;
                 _engine.ApplyAll();
+                ConfigureReapply();
                 Raise(); UpdatePreview();
                 StatusText = value ? "Filtres activés" : "Filtres désactivés";
                 ScheduleSave();
@@ -259,7 +262,7 @@ namespace TacticalColor.ViewModels
             DeleteProfileCommand = new RelayCommand(() =>
             {
                 if (SelectedProfile == null) return;
-                if (MessageBox.Show($"Supprimer le profil « {SelectedProfile.Name} » ?", "Tactical Color", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show($"Supprimer le profil « {SelectedProfile.Name} » ?", "Color Vision", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 var idx = Profiles.IndexOf(SelectedProfile);
                 Profiles.Remove(SelectedProfile);
                 SelectedProfile = Profiles.Count > 0 ? Profiles[Math.Min(idx, Profiles.Count - 1)] : null;
@@ -282,7 +285,7 @@ namespace TacticalColor.ViewModels
             DeleteLutCommand = new RelayCommand(() =>
             {
                 var f = Current.LutFile; if (string.IsNullOrEmpty(f)) return;
-                if (MessageBox.Show($"Supprimer « {f} » de la bibliothèque ?", "Tactical Color", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show($"Supprimer « {f} » de la bibliothèque ?", "Color Vision", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 foreach (var m in Monitors) if (m.Settings.LutFile == f) m.Settings.LutFile = null;
                 _engine.Luts.Delete(f); RefreshLutList(); StatusText = "LUT supprimée";
             }, () => !string.IsNullOrEmpty(Current.LutFile));
@@ -345,14 +348,26 @@ namespace TacticalColor.ViewModels
             SelectedProfile = next; ApplyProfile(next);
         }
 
+        /// <summary>
+        /// La réapplication périodique de la rampe ne sert à rien quand les filtres sont coupés :
+        /// dans ce cas le minuteur est arrêté, l'application ne fait plus rien du tout.
+        /// </summary>
         void ConfigureReapply()
         {
             _reapplyTimer.Stop();
-            if (_state.ReapplySeconds > 0) { _reapplyTimer.Interval = TimeSpan.FromSeconds(_state.ReapplySeconds); _reapplyTimer.Start(); }
+            if (_state.ReapplySeconds > 0 && _engine.FiltersEnabled)
+            {
+                _reapplyTimer.Interval = TimeSpan.FromSeconds(_state.ReapplySeconds);
+                _reapplyTimer.Start();
+            }
         }
 
         void UpdatePreview()
         {
+            // Fenêtre fermée dans la zone de notification ou réduite : aucun calcul d'aperçu.
+            // C'est le poste de dépense le plus lourd (deux images recalculées pixel par pixel).
+            if (_window != null && !UiVisible) { _previewDirty = true; return; }
+            _previewDirty = false;
             BeforeImage ??= PreviewRenderer.Render(null, false, _previewSource);
             if (_selected == null) { AfterImage = BeforeImage; return; }
             var pipe = new ColorPipeline(_selected.Settings, _engine.Luts.Get(_selected.Settings.LutFile));
@@ -376,7 +391,7 @@ namespace TacticalColor.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Image illisible :\n" + ex.Message, "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Image illisible :\n" + ex.Message, "Color Vision", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -386,14 +401,14 @@ namespace TacticalColor.ViewModels
         /// </summary>
         void MigrateProfilesIfNeeded()
         {
-            if (_state.ProfilesVersion >= 1) return;
+            if (_state.ProfilesVersion >= StorageService.FactoryVersion) return;
             var mine = Profiles.Where(p => !StorageService.LegacyFactoryNames
                              .Any(n => n.Equals(p.Name, StringComparison.OrdinalIgnoreCase))).ToList();
             Profiles.Clear();
             foreach (var f in StorageService.FactoryProfiles()) Profiles.Add(f);
             foreach (var p in mine)
                 if (!Profiles.Any(x => x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase))) Profiles.Add(p);
-            _state.ProfilesVersion = 1;
+            _state.ProfilesVersion = StorageService.FactoryVersion;
             _store.SaveProfiles(Profiles);
             _store.SaveState(_state);
         }
@@ -403,13 +418,13 @@ namespace TacticalColor.ViewModels
 
         void ImportProfile()
         {
-            var dlg = new OpenFileDialog { Filter = "Profil Tactical Color (*.tcprofile;*.json)|*.tcprofile;*.json", Multiselect = true };
+            var dlg = new OpenFileDialog { Filter = "Profil Color Vision (*.tcprofile;*.json)|*.tcprofile;*.json", Multiselect = true };
             if (dlg.ShowDialog() != true) return;
             int ok = 0;
             foreach (var f in dlg.FileNames)
             {
                 try { var p = StorageService.ImportProfile(f, _engine.Luts); Profiles.Add(p); SelectedProfile = p; ok++; }
-                catch (Exception ex) { MessageBox.Show($"Import impossible : {Path.GetFileName(f)}\n{ex.Message}", "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                catch (Exception ex) { MessageBox.Show($"Import impossible : {Path.GetFileName(f)}\n{ex.Message}", "Color Vision", MessageBoxButton.OK, MessageBoxImage.Warning); }
             }
             RefreshLutList(); PersistProfiles();
             StatusText = $"{ok} profil(s) importé(s)";
@@ -418,7 +433,7 @@ namespace TacticalColor.ViewModels
         void ExportProfile()
         {
             if (SelectedProfile == null) return;
-            var dlg = new SaveFileDialog { Filter = "Profil Tactical Color (*.tcprofile)|*.tcprofile", FileName = SelectedProfile.Name + ".tcprofile" };
+            var dlg = new SaveFileDialog { Filter = "Profil Color Vision (*.tcprofile)|*.tcprofile", FileName = SelectedProfile.Name + ".tcprofile" };
             if (dlg.ShowDialog() != true) return;
             try { StorageService.ExportProfile(SelectedProfile, dlg.FileName, _engine.Luts); StatusText = "Profil exporté (LUT incluse si présente)"; }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Export impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
@@ -449,12 +464,12 @@ namespace TacticalColor.ViewModels
 
         void ExportBakedLut()
         {
-            var dlg = new SaveFileDialog { Filter = "LUT .cube (*.cube)|*.cube", FileName = "TacticalColor-" + (_selected?.Name ?? "ecran").Replace(' ', '-') + ".cube" };
+            var dlg = new SaveFileDialog { Filter = "LUT .cube (*.cube)|*.cube", FileName = "ColorVision-" + (_selected?.Name ?? "ecran").Replace(' ', '-') + ".cube" };
             if (dlg.ShowDialog() != true) return;
             try
             {
                 var pipe = new ColorPipeline(Current, _engine.Luts.Get(Current.LutFile));
-                pipe.BakeToLut(33, "Tactical Color export").Save(dlg.FileName);
+                pipe.BakeToLut(33, "Color Vision export").Save(dlg.FileName);
                 StatusText = "LUT 3D 33³ exportée : tous les réglages actuels (et la LUT importée) y sont intégrés";
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Export impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
@@ -472,8 +487,20 @@ namespace TacticalColor.ViewModels
         // ------------------------------------------------------------ raccourcis
         public void AttachWindow(Window w)
         {
+            _window = w;
+            w.IsVisibleChanged += (_, _) => OnUiVisibilityChanged();
+            w.StateChanged += (_, _) => OnUiVisibilityChanged();
             _hotkeys = new HotkeyService(w);
             RegisterHotkeys();
+        }
+
+        /// <summary>Vrai seulement quand la fenêtre est réellement affichée à l'écran.</summary>
+        bool UiVisible => _window != null && _window.IsVisible && _window.WindowState != WindowState.Minimized;
+
+        /// <summary>En revenant à l'écran, on rattrape l'aperçu laissé de côté pendant l'absence.</summary>
+        void OnUiVisibilityChanged()
+        {
+            if (UiVisible && _previewDirty) UpdatePreview();
         }
 
         void RegisterHotkeys()

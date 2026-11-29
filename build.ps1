@@ -14,5 +14,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Publication en échec.' }
 
 Write-Host '3/3 Installateur...'
 $iscc = @("$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-if ($iscc) { & $iscc installer/TacticalColor.iss; Write-Host 'Installateur : dist\TacticalColor-Setup-1.0.0.exe' }
-else { Write-Warning 'Inno Setup 6 introuvable : seul publish\TacticalColor.exe a été produit.' }
+if ($iscc) { & $iscc installer/TacticalColor.iss; Write-Host 'Installateur : dist\ColorVision-Setup-1.0.0.exe' }
+else { Write-Warning 'Inno Setup 6 introuvable : seul publish\ColorVision.exe a été produit.' }

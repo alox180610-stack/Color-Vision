@@ -85,7 +85,7 @@ namespace TacticalColor.Core
         {
             var inv = CultureInfo.InvariantCulture;
             var sb = new StringBuilder();
-            sb.Append("TITLE \"").Append(string.IsNullOrWhiteSpace(Title) ? "Tactical Color" : Title).Append("\"\n");
+            sb.Append("TITLE \"").Append(string.IsNullOrWhiteSpace(Title) ? "Color Vision" : Title).Append("\"\n");
             sb.Append(Is3D ? "LUT_3D_SIZE " : "LUT_1D_SIZE ").Append(Size.ToString(inv)).Append('\n');
             sb.Append(string.Format(inv, "DOMAIN_MIN {0} {1} {2}\n", DomainMin[0], DomainMin[1], DomainMin[2]));
             sb.Append(string.Format(inv, "DOMAIN_MAX {0} {1} {2}\n", DomainMax[0], DomainMax[1], DomainMax[2]));
