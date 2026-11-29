@@ -4,8 +4,8 @@
     <Border Style="{StaticResource Card}" Margin="0,0,0,12">
         <StackPanel>
             <Grid Margin="0,0,0,10">
-                <TextBlock Text="APERÇU" Style="{StaticResource MicroTitle}"/>
-                <TextBlock Text="glissez la barre" Style="{StaticResource Muted}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Loc.Preview}" Style="{StaticResource MicroTitle}"/>
+                <TextBlock Text="{Binding Loc.DragBar}" Style="{StaticResource Muted}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </Grid>
 
             <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" CornerRadius="6">
@@ -21,24 +21,24 @@
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Padding="7,2" CornerRadius="4" Background="#B3000000">
-                        <TextBlock Text="AVANT" FontSize="9" FontWeight="Bold" Foreground="#E6EDF3"/>
+                        <TextBlock Text="{Binding Loc.Before}" FontSize="9" FontWeight="Bold" Foreground="#E6EDF3"/>
                     </Border>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" Padding="7,2" CornerRadius="4" Background="#B3000000">
-                        <TextBlock Text="APRÈS" FontSize="9" FontWeight="Bold" Foreground="#E6EDF3"/>
+                        <TextBlock Text="{Binding Loc.After}" FontSize="9" FontWeight="Bold" Foreground="#E6EDF3"/>
                     </Border>
                 </Grid>
             </Border>
 
             <Grid Margin="0,10,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button Style="{StaticResource GhostButton}" Content="Charger ma propre capture" FontSize="12" Margin="0,0,6,0"
+                <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.LoadShot}" FontSize="12" Margin="0,0,6,0"
                         Command="{Binding LoadPreviewImageCommand}"
-                        ToolTip="Choisissez une capture d'écran de votre jeu : l'aperçu avant / après s'applique dessus"/>
-                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Mire" FontSize="12" Margin="0"
-                        Command="{Binding UseTestPatternCommand}" ToolTip="Revenir à la mire de test intégrée"/>
+                        ToolTip="{Binding Loc.TipLoadShot}"/>
+                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="{Binding Loc.TestPattern}" FontSize="12" Margin="0"
+                        Command="{Binding UseTestPatternCommand}" ToolTip="{Binding Loc.TipTestPattern}"/>
             </Grid>
 
-            <CheckBox Style="{StaticResource TcSwitch}" IsChecked="{Binding ShowIdeal}" Content="Rendu idéal (vraie LUT 3D)" Margin="0,10,0,8" FontSize="12"/>
+            <CheckBox Style="{StaticResource TcSwitch}" IsChecked="{Binding ShowIdeal}" Content="{Binding Loc.IdealRender}" Margin="0,10,0,8" FontSize="12"/>
             <TextBlock Style="{StaticResource Muted}" FontSize="10.5" Text="{Binding PreviewSourceNote}"/>
         </StackPanel>
     </Border>

@@ -37,8 +37,8 @@ namespace TacticalColor.Services
             {
                 bool ok = _display.RestoreRamp(m.DeviceName, m.OriginalRamp);
                 m.LastRamp = null;
-                m.Status = FiltersEnabled ? "Filtres désactivés pour cet écran" : "Filtres désactivés (global)";
-                if (!ok) m.Status += " (restauration refusée par Windows)";
+                m.Status = FiltersEnabled ? Loc.I.StFiltersOffDisplay : Loc.I.StFiltersOffGlobal;
+                if (!ok) m.Status += Loc.I.StRestoreRefused;
             }
             else
             {
@@ -74,14 +74,14 @@ namespace TacticalColor.Services
         /// <summary>Restaure les rampes lues au démarrage et neutralise la saturation.</summary>
         public void RestoreOriginal()
         {
-            foreach (var m in Monitors) { _display.RestoreRamp(m.DeviceName, m.OriginalRamp); m.LastRamp = null; m.Status = "Rampe d'origine restaurée"; }
+            foreach (var m in Monitors) { _display.RestoreRamp(m.DeviceName, m.OriginalRamp); m.LastRamp = null; m.Status = Loc.I.StRampRestored; }
             _display.SetColorMatrix(null);
         }
 
         /// <summary>Rampe linéaire neutre (comportement Windows par défaut sans calibrage logiciel) et saturation neutre.</summary>
         public void ResetLinear()
         {
-            foreach (var m in Monitors) { _display.RestoreRamp(m.DeviceName, null); m.LastRamp = null; m.Status = "Rampe linéaire Windows"; }
+            foreach (var m in Monitors) { _display.RestoreRamp(m.DeviceName, null); m.LastRamp = null; m.Status = Loc.I.StRampLinear; }
             _display.SetColorMatrix(null);
         }
 

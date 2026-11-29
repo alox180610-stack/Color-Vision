@@ -3,7 +3,7 @@
         <StackPanel Margin="0,0,0,12">
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="Écrans détectés" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding Loc.DetectedDisplays}" Style="{StaticResource SectionTitle}"/>
                     <ListBox Style="{StaticResource CardList}" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor, Mode=TwoWay}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -15,26 +15,26 @@
                                         <TextBlock Text="{Binding Adapter}" Style="{StaticResource Muted}"/>
                                         <TextBlock Text="{Binding Status}" Foreground="{StaticResource AccentBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <CheckBox Grid.Column="1" Style="{StaticResource TcSwitch}" Content="Filtres sur cet écran" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                    <CheckBox Grid.Column="1" Style="{StaticResource TcSwitch}" Content="{Binding Loc.FiltersOnThisDisplay}" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center"/>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <WrapPanel Margin="0,6,0,0">
-                        <Button Style="{StaticResource PrimaryButton}" Content="Détecter à nouveau" Command="{Binding RefreshMonitorsCommand}"/>
-                        <Button Style="{StaticResource GhostButton}" Content="Copier les réglages vers tous les écrans" Command="{Binding CopyToAllCommand}"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="{Binding Loc.DetectAgain}" Command="{Binding RefreshMonitorsCommand}"/>
+                        <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.CopyToAll}" Command="{Binding CopyToAllCommand}"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="Réglages indépendants par écran" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding Loc.PerDisplaySettings}" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,6"
-                               Text="Sélectionnez un écran (ici ou en haut de la fenêtre) : tous les curseurs et profils agissent sur cet écran uniquement. La détection est automatique, y compris lors d'un branchement ou d'un changement de configuration."/>
+                               Text="{Binding Loc.NotePickDisplay}"/>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,6"
-                               Text="Limite : la courbe tonale (luminosité, contraste, gamma, exposition, ombres, hautes lumières, balance, RVB, LUT) est appliquée écran par écran. La saturation passe par l'API Windows Magnification, qui agit sur tout le bureau : c'est le réglage de l'écran principal qui est utilisé."/>
+                               Text="{Binding Loc.NoteSaturationGlobal}"/>
                     <TextBlock Style="{StaticResource Muted}"
-                               Text="L'écran MSI MAG 274CXF est sélectionné automatiquement au premier lancement s'il est reconnu par son nom EDID. Sinon, l'écran principal Windows est utilisé."/>
+                               Text="{Binding Loc.NoteEdid}"/>
                 </StackPanel>
             </Border>
         </StackPanel>

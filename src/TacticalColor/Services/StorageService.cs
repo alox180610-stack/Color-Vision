@@ -59,7 +59,7 @@ namespace TacticalColor.Services
         /// <summary>Importe un profil (nouvel Id pour éviter les collisions). Valide la LUT embarquée avant de l'enregistrer.</summary>
         public static Profile ImportProfile(string path, LutLibrary luts)
         {
-            var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path)) ?? throw new InvalidDataException("Profil vide.");
+            var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path)) ?? throw new InvalidDataException(Loc.I.DlgEmptyProfile);
             if (string.IsNullOrWhiteSpace(p.Name)) p.Name = Path.GetFileNameWithoutExtension(path);
             p.Id = Guid.NewGuid().ToString("N");
             if (!string.IsNullOrEmpty(p.EmbeddedLutCube))
@@ -79,6 +79,7 @@ namespace TacticalColor.Services
         {
             "Default", "Fortnite Competitive", "Fortnite Bright", "Rust", "Valorant", "Custom Profile",
             "Jeu", "Média", "Désaturé", "Froid", "Chaud", "Mode nuit",
+            "Game", "Media", "Desaturated", "Cool", "Warm", "Night",
         };
 
         /// <summary>
@@ -92,18 +93,18 @@ namespace TacticalColor.Services
             { var p = new Profile { Name = name, Description = desc }; f(p.Settings); return p; }
             return new List<Profile>
             {
-                P("Jeu", "Couleurs très marquées et ombres relevées : le décor ressort, les silhouettes se détachent.",
+                P(Loc.I.ProfGame, Loc.I.ProfGameDesc,
                     s => { s.Saturation = 90; s.Contrast = 12; s.Shadows = 32; s.Gamma = 1.08;
                            s.Clarity = 18; s.Highlights = -18; }),
-                P("Média", "Films et vidéos : couleurs un peu plus riches, hautes lumières retenues, noirs préservés.",
+                P(Loc.I.ProfMedia, Loc.I.ProfMediaDesc,
                     s => { s.Saturation = 20; s.Contrast = 7; s.Shadows = 4; s.Highlights = -8; s.Clarity = 8; }),
-                P("Désaturé", "Presque noir et blanc : il ne reste qu'un soupçon de couleur.",
+                P(Loc.I.ProfFlat, Loc.I.ProfFlatDesc,
                     s => { s.Saturation = -80; s.Contrast = 6; s.Clarity = 10; s.Highlights = -6; }),
-                P("Froid", "Blancs tirés vers le bleu, sans perdre de luminosité.",
+                P(Loc.I.ProfCool, Loc.I.ProfCoolDesc,
                     s => { s.Temperature = -30; s.Exposure = 10; s.Saturation = 8; s.Highlights = -6; }),
-                P("Chaud", "Blancs tirés vers l'orange, sans perdre de luminosité.",
+                P(Loc.I.ProfWarm, Loc.I.ProfWarmDesc,
                     s => { s.Temperature = 28; s.Exposure = 7; s.Saturation = 8; s.Highlights = -4; }),
-                P("Mode nuit", "Pour le soir : nettement plus chaud, moins lumineux, hautes lumières adoucies.",
+                P(Loc.I.ProfNight, Loc.I.ProfNightDesc,
                     s => { s.Temperature = 48; s.Exposure = -14; s.Brightness = -8; s.Saturation = -12;
                            s.Highlights = -18; s.Gamma = 1.04; }),
             };

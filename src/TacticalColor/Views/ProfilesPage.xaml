@@ -15,33 +15,33 @@
             <StackPanel>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Profil sélectionné" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{Binding Loc.SelectedProfile}" Style="{StaticResource SectionTitle}"/>
                         <TextBox Style="{StaticResource TcTextBox}" Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
                         <WrapPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Content="Appliquer à l'écran ciblé" Command="{Binding ApplyProfileCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Appliquer à tous les écrans" Command="{Binding ApplyProfileToAllCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Renommer" Command="{Binding RenameProfileCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Mettre à jour avec les réglages actuels" Command="{Binding UpdateProfileCommand}"/>
-                            <Button Style="{StaticResource DangerButton}" Content="Supprimer" Command="{Binding DeleteProfileCommand}"/>
+                            <Button Style="{StaticResource PrimaryButton}" Content="{Binding Loc.ApplyToTarget}" Command="{Binding ApplyProfileCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.ApplyToAll}" Command="{Binding ApplyProfileToAllCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.Rename}" Command="{Binding RenameProfileCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.UpdateWithCurrent}" Command="{Binding UpdateProfileCommand}"/>
+                            <Button Style="{StaticResource DangerButton}" Content="{Binding Loc.Delete}" Command="{Binding DeleteProfileCommand}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Créer, importer, exporter" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{Binding Loc.CreateImportExport}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
-                                   Text="« Enregistrer comme nouveau » crée un profil à partir des réglages actuels de l'écran ciblé, avec le nom saisi ci-dessus. Les fichiers .tcprofile embarquent la LUT utilisée."/>
+                                   Text="{Binding Loc.NoteSaveAsNew}"/>
                         <WrapPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Content="Enregistrer comme nouveau" Command="{Binding SaveProfileCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Importer" Command="{Binding ImportProfileCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Exporter" Command="{Binding ExportProfileCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Restaurer les profils d'usine" Command="{Binding RestoreFactoryProfilesCommand}"/>
+                            <Button Style="{StaticResource PrimaryButton}" Content="{Binding Loc.SaveAsNew}" Command="{Binding SaveProfileCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.Import}" Command="{Binding ImportProfileCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.Export}" Command="{Binding ExportProfileCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.RestoreFactory}" Command="{Binding RestoreFactoryProfilesCommand}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">
                     <TextBlock Style="{StaticResource Muted}"
-                               Text="Les profils fournis (Fortnite, Rust, Valorant) sont des points de départ raisonnables, pas des réglages officiels ni garantis plus performants. Ajustez-les à votre écran et à votre vue. Le raccourci « profil suivant » fait défiler cette liste sur l'écran ciblé."/>
+                               Text="{Binding Loc.NoteFactoryProfiles}"/>
                 </Border>
             </StackPanel>
         </ScrollViewer>

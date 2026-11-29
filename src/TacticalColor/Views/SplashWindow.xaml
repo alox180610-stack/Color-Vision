@@ -11,10 +11,10 @@
                     <Ellipse Width="16" Height="16" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center">
                         <Ellipse.Effect><DropShadowEffect Color="#22D3EE" BlurRadius="16" ShadowDepth="0" Opacity="0.9"/></Ellipse.Effect>
                     </Ellipse>
-                    <TextBlock Text="COLOR VISION" FontSize="21" FontWeight="Bold" Margin="13,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Brand}" FontSize="21" FontWeight="Bold" Margin="13,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <TextBlock Text="Détection des écrans et préparation des filtres" Style="{StaticResource Muted}"
+                <TextBlock Text="{Binding SplashSub}" Style="{StaticResource Muted}"
                            FontSize="11.5" HorizontalAlignment="Center" Margin="0,14,0,20"/>
 
                 <Border Width="230" Height="3" CornerRadius="2" Background="{StaticResource TrackBrush}" ClipToBounds="True" HorizontalAlignment="Center">

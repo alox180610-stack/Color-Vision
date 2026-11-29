@@ -5,7 +5,7 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <TextBlock x:Name="HeaderText" Foreground="{StaticResource TextBrush}" FontSize="13" VerticalAlignment="Center"
-                   Background="Transparent" ToolTip="Double-clic : remettre la valeur par défaut" MouseLeftButtonDown="Header_MouseDown"/>
+                   Background="Transparent" ToolTip="{Binding Loc.SliderResetTip}" MouseLeftButtonDown="Header_MouseDown"/>
         <TextBox x:Name="ValueBox" Grid.Column="1" Width="62" Style="{StaticResource TcTextBox}" Padding="6,2"
                  HorizontalContentAlignment="Right" FontSize="12" KeyDown="ValueBox_KeyDown" LostFocus="ValueBox_LostFocus"/>
         <Slider x:Name="Sld" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource TcSlider}" Margin="0,4,0,0"

@@ -19,7 +19,7 @@ namespace TacticalColor
         Views.MainWindow? _win;
         Views.SplashWindow? _splash;
         Forms.NotifyIcon? _tray;
-        bool _cleaned;
+        bool _cleaned, _askLanguage;
         public static bool Quitting { get; private set; }
 
         protected override void OnStartup(StartupEventArgs e)
@@ -27,12 +27,18 @@ namespace TacticalColor
             _mutex = new Mutex(true, "ColorVision.SingleInstance", out bool created);
             if (!created)
             {
-                MessageBox.Show("Color Vision est déjà lancé (voir la zone de notification).", "Color Vision");
+                MessageBox.Show(Services.Loc.I.DlgAlreadyRunning, Services.Loc.I.DlgTitle);
                 Shutdown();
                 return;
             }
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             AppPaths.Ensure();
+
+            // la langue doit être connue avant de construire quoi que ce soit
+            var saved = new StorageService().LoadState();
+            _askLanguage = string.IsNullOrEmpty(saved.Language);
+            Services.Loc.I.Lang = saved.Language ?? "fr";
+
             bool unclean = File.Exists(AppPaths.DirtyFlag);
             File.WriteAllText(AppPaths.DirtyFlag, DateTime.Now.ToString("o"));
 
@@ -41,7 +47,7 @@ namespace TacticalColor
                 try { File.AppendAllText(Path.Combine(AppPaths.Root, "crash.log"), $"{DateTime.Now:o}\n{ex.Exception}\n\n"); } catch { }
                 try { _splash?.Close(); } catch { }
                 Cleanup();
-                MessageBox.Show("Erreur inattendue. Les réglages d'affichage ont été restaurés.\n\n" + ex.Exception.Message, "Color Vision", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Services.Loc.I.DlgUnexpected + "\n\n" + ex.Exception.Message, Services.Loc.I.DlgTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 ex.Handled = true;
                 Shutdown(1);
             };
@@ -63,22 +69,34 @@ namespace TacticalColor
 
         void FinishStartup(StartupEventArgs e, bool unclean)
         {
+            try { _splash?.Close(); } catch { }
+            _splash = null;
+
+            // premier lancement : on demande la langue une seule fois, avant de créer
+            // les profils d'usine, pour qu'ils portent le bon nom
+            string? chosen = null;
+            if (_askLanguage)
+            {
+                var ask = new Views.LanguageWindow();
+                ask.ShowDialog();
+                chosen = ask.Chosen;
+                Services.Loc.I.Lang = chosen;
+            }
+
             _vm = new MainViewModel(unclean);
+            if (chosen != null) _vm.Language = chosen;
             _win = new Views.MainWindow(_vm);
             MainWindow = _win;
             _vm.AttachWindow(_win);
             _vm.OpenRequested += ShowMain;
             CreateTray();
 
-            try { _splash?.Close(); } catch { }
-            _splash = null;
-
             if (!e.Args.Contains("--minimized"))
             {
                 _win.Show();
                 if (_vm.StartupSound) StartupChime.Play();
             }
-            if (unclean) _vm.StatusText = "Le dernier arrêt n'était pas propre : les rampes gamma de référence ont été réinitialisées.";
+            if (unclean) _vm.StatusText = Services.Loc.I.StUnclean;
         }
 
         void CreateTray()
@@ -94,11 +112,11 @@ namespace TacticalColor
                 g.FillEllipse(dark, 10, 10, 12, 12);
             }
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Ouvrir Color Vision", null, (_, _) => ShowMain());
-            menu.Items.Add("Activer / désactiver les filtres", null, (_, _) => _vm!.FiltersEnabled = !_vm.FiltersEnabled);
+            menu.Items.Add(Services.Loc.I.TrayOpen, null, (_, _) => ShowMain());
+            menu.Items.Add(Services.Loc.I.TrayToggle, null, (_, _) => _vm!.FiltersEnabled = !_vm.FiltersEnabled);
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("Quitter (restaure l'affichage)", null, (_, _) => QuitApp());
-            _tray = new Forms.NotifyIcon { Icon = Drawing.Icon.FromHandle(bmp.GetHicon()), Text = "Color Vision", Visible = true, ContextMenuStrip = menu };
+            menu.Items.Add(Services.Loc.I.TrayQuit, null, (_, _) => QuitApp());
+            _tray = new Forms.NotifyIcon { Icon = Drawing.Icon.FromHandle(bmp.GetHicon()), Text = Services.Loc.I.DlgTitle+"", Visible = true, ContextMenuStrip = menu };
             _tray.DoubleClick += (_, _) => ShowMain();
         }
 

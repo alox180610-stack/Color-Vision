@@ -31,17 +31,17 @@
                     <Ellipse Width="12" Height="12" Fill="{StaticResource AccentBrush}">
                         <Ellipse.Effect><DropShadowEffect Color="#22D3EE" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
                     </Ellipse>
-                    <TextBlock Text="COLOR VISION" FontSize="14" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Loc.Brand}" FontSize="14" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Onglets -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
                             HorizontalAlignment="Left" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <RadioButton Style="{StaticResource TopTab}" Content="ACCUEIL" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="3D LUT" Tag="Advanced" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="PROFILS" Tag="Profiles" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="ÉCRANS" Tag="Displays" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="RÉGLAGES" Tag="Settings" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabHome}" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabLut}" Tag="Advanced" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.Profiles}" Tag="Profiles" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabDisplays}" Tag="Displays" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabSettings}" Tag="Settings" Checked="Nav_Checked"/>
                 </StackPanel>
 
                 <!-- Côté droit -->
@@ -80,7 +80,7 @@
                     </Border>
 
                     <!-- Nombre d'écrans détectés -->
-                    <Border Style="{StaticResource Chip}" ToolTip="Écrans détectés. L'écran ciblé se choisit sur la page Accueil ou sur la page Écrans.">
+                    <Border Style="{StaticResource Chip}" ToolTip="{Binding Loc.TipDisplayCount}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding Monitors.Count}" Margin="7,0,0,0" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -89,7 +89,7 @@
 
                     <!-- Marche / arrêt des filtres -->
                     <Button Style="{StaticResource AccentIconButton}" Content="&#xE7E8;" Command="{Binding ToggleFiltersCommand}"
-                            ToolTip="Activer ou désactiver les filtres"/>
+                            ToolTip="{Binding Loc.TipTogglePower}"/>
 
                     <!-- Boutons de fenêtre -->
                     <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="10,0,0,0"/>

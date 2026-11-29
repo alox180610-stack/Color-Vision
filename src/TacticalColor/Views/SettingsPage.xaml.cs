@@ -26,7 +26,7 @@ namespace TacticalColor.Views
             bool isF = key >= Key.F1 && key <= Key.F24;
             if (m == ModifierKeys.None && !isF)
             {
-                vm.StatusText = "Ajoutez Ctrl, Alt ou Maj à la touche (sauf pour F1 à F24).";
+                vm.StatusText = Services.Loc.I.HintHotkeyMods;
                 return;
             }
             vm.SetHotkey(which, new HotkeyBinding
