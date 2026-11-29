@@ -1,0 +1,16 @@
+<UserControl x:Class="TacticalColor.Views.PreviewPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}" Margin="0">
+        <StackPanel>
+            <TextBlock Text="Aperçu" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="Avant" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+            <Image Source="{Binding BeforeImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            <TextBlock Text="Après" Style="{StaticResource Muted}" Margin="0,10,0,4"/>
+            <Image Source="{Binding AfterImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            <CheckBox Style="{StaticResource TcSwitch}" IsChecked="{Binding ShowIdeal}" Content="Rendu idéal (vraie LUT 3D)" Margin="0,12,0,6" FontSize="12"/>
+            <TextBlock Style="{StaticResource Muted}"
+                       Text="Image de test intégrée, calculée par l'application. Ce n'est pas une capture de votre écran ni d'un jeu. Sans « rendu idéal », l'aperçu montre exactement ce qui est envoyé à l'écran."/>
+        </StackPanel>
+    </Border>
+</UserControl>

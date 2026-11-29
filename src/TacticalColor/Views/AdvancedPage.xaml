@@ -1,0 +1,76 @@
+<UserControl x:Class="TacticalColor.Views.AdvancedPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:TacticalColor.Views">
+    <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="0,0,16,12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,6,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Lift (noirs)" Style="{StaticResource SectionTitle}"/>
+                            <local:LabeledSlider Header="Master" Value="{Binding Current.Lift.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Red" Value="{Binding Current.Lift.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Green" Value="{Binding Current.Lift.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Blue" Value="{Binding Current.Lift.B, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Gamma (tons moyens)" Style="{StaticResource SectionTitle}"/>
+                            <local:LabeledSlider Header="Master" Value="{Binding Current.GradeGamma.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Red" Value="{Binding Current.GradeGamma.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Green" Value="{Binding Current.GradeGamma.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Blue" Value="{Binding Current.GradeGamma.B, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Gain (blancs)" Style="{StaticResource SectionTitle}"/>
+                            <local:LabeledSlider Header="Master" Value="{Binding Current.Gain.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Red" Value="{Binding Current.Gain.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Green" Value="{Binding Current.Gain.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Blue" Value="{Binding Current.Gain.B, Mode=TwoWay}"/>
+                            <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Content="Remettre Lift / Gamma / Gain à zéro" Command="{Binding ResetGradeCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Balance et tons" Style="{StaticResource SectionTitle}"/>
+                            <local:LabeledSlider Header="Exposure" Value="{Binding Current.Exposure, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Contrast" Value="{Binding Current.Contrast, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Saturation" Value="{Binding Current.Saturation, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="White Balance : température" Value="{Binding Current.Temperature, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="White Balance : teinte" Value="{Binding Current.Tint, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Shadows" Value="{Binding Current.Shadows, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Midtones" Value="{Binding Current.Midtones, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Highlights" Value="{Binding Current.Highlights, Mode=TwoWay}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Ces curseurs sont les mêmes que sur la page Classic Filters."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="LUT .cube" Style="{StaticResource SectionTitle}"/>
+                            <ListBox Style="{StaticResource CardList}" MaxHeight="150" ItemsSource="{Binding LutNames}" SelectedItem="{Binding SelectedLut, Mode=TwoWay}">
+                                <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding LutInfo}" Margin="0,4,0,10"/>
+                            <local:LabeledSlider Header="Intensité de la LUT" Minimum="0" Maximum="100" DefaultValue="100" Format="0" Value="{Binding Current.LutStrength, Mode=TwoWay}"/>
+                            <WrapPanel>
+                                <Button Style="{StaticResource PrimaryButton}" Content="Importer .cube" Command="{Binding ImportLutCommand}"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Exporter avec mes réglages" Command="{Binding ExportBakedLutCommand}" ToolTip="Crée une LUT 3D 33³ contenant la LUT importée ET tous les réglages actuels"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Exporter le fichier" Command="{Binding ExportSelectedLutCommand}"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Retirer de cet écran" Command="{Binding ClearLutCommand}"/>
+                                <Button Style="{StaticResource DangerButton}" Content="Supprimer" Command="{Binding DeleteLutCommand}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+        <local:PreviewPanel Grid.Column="1" VerticalAlignment="Top"/>
+    </Grid>
+</UserControl>

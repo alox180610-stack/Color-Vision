@@ -1,0 +1,106 @@
+<Window x:Class="TacticalColor.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TacticalColor.Views"
+        Title="Tactical Color" Width="1260" Height="820" MinWidth="1060" MinHeight="700"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        WindowStyle="None" WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- Barre de titre -->
+        <Grid Grid.Row="0" Background="#0A0B0C">
+            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                <Ellipse Width="12" Height="12" Fill="{StaticResource AccentBrush}">
+                    <Ellipse.Effect><DropShadowEffect Color="#39FF14" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
+                </Ellipse>
+                <TextBlock Text="Tactical Color" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click" Content="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                <Button Style="{StaticResource CaptionButton}" Click="Close_Click" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation latérale -->
+            <Border Background="#0A0B0C" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,1,0">
+                <Grid Margin="14,10,14,14">
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel>
+                        <RadioButton Style="{StaticResource NavButton}" Content="Classic Filters" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
+                        <RadioButton Style="{StaticResource NavButton}" Content="Advanced 3D LUT" Tag="Advanced" Checked="Nav_Checked"/>
+                        <RadioButton Style="{StaticResource NavButton}" Content="Profils" Tag="Profiles" Checked="Nav_Checked"/>
+                        <RadioButton Style="{StaticResource NavButton}" Content="Écrans" Tag="Displays" Checked="Nav_Checked"/>
+                        <RadioButton Style="{StaticResource NavButton}" Content="Réglages et compatibilité" Tag="Settings" Checked="Nav_Checked"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0" Padding="14" Background="{StaticResource Panel2Brush}">
+                        <StackPanel>
+                            <CheckBox Style="{StaticResource TcSwitch}" Content="Filtres actifs" FontWeight="SemiBold" IsChecked="{Binding FiltersEnabled, Mode=TwoWay}"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="{Binding ToggleHotkey.Display, StringFormat='Raccourci : {0}'}"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,12,0,0" Content="Restaurer Windows" Command="{Binding RestoreOriginalCommand}"
+                                    ToolTip="Désactive les filtres et remet les rampes gamma d'origine et la saturation neutre"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Contenu -->
+            <Grid Grid.Column="1" Margin="22,16,22,0">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+                <!-- Écran ciblé -->
+                <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Écran ciblé" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <ListBox Grid.Column="1" Style="{StaticResource CardList}" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor, Mode=TwoWay}">
+                            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,0" Content="Réinitialiser cet écran" Command="{Binding ResetCurrentCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0" Content="Copier vers tous" Command="{Binding CopyToAllCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="PageHost" Grid.Row="1">
+                    <Grid.RenderTransform><TranslateTransform x:Name="PageShift"/></Grid.RenderTransform>
+                    <local:ClassicPage x:Name="PageClassic"/>
+                    <local:AdvancedPage x:Name="PageAdvanced" Visibility="Collapsed"/>
+                    <local:ProfilesPage x:Name="PageProfiles" Visibility="Collapsed"/>
+                    <local:DisplaysPage x:Name="PageDisplays" Visibility="Collapsed"/>
+                    <local:SettingsPage x:Name="PageSettings" Visibility="Collapsed"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Barre d'état -->
+        <Border Grid.Row="2" Background="#0A0B0C" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,0,0">
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+        </Border>
+    </Grid>
+</Window>
