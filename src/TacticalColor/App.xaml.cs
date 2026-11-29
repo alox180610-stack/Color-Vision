@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Threading;
 using TacticalColor.Services;
 using TacticalColor.ViewModels;
 using TacticalColor.Views;
@@ -16,6 +17,7 @@ namespace TacticalColor
         Mutex? _mutex;
         MainViewModel? _vm;
         Views.MainWindow? _win;
+        Views.SplashWindow? _splash;
         Forms.NotifyIcon? _tray;
         bool _cleaned;
         public static bool Quitting { get; private set; }
@@ -37,6 +39,7 @@ namespace TacticalColor
             DispatcherUnhandledException += (_, ex) =>
             {
                 try { File.AppendAllText(Path.Combine(AppPaths.Root, "crash.log"), $"{DateTime.Now:o}\n{ex.Exception}\n\n"); } catch { }
+                try { _splash?.Close(); } catch { }
                 Cleanup();
                 MessageBox.Show("Erreur inattendue. Les réglages d'affichage ont été restaurés.\n\n" + ex.Exception.Message, "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Error);
                 ex.Handled = true;
@@ -45,13 +48,36 @@ namespace TacticalColor
             SessionEnding += (_, _) => Cleanup();
 
             base.OnStartup(e);
+
+            // Lancement en arrière-plan : ni écran de chargement, ni son.
+            if (e.Args.Contains("--minimized")) { FinishStartup(e, unclean); return; }
+
+            _splash = new Views.SplashWindow();
+            _splash.Show();
+
+            // Laisse l'écran de chargement s'afficher, puis construit l'application.
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+            timer.Tick += (_, _) => { timer.Stop(); FinishStartup(e, unclean); };
+            timer.Start();
+        }
+
+        void FinishStartup(StartupEventArgs e, bool unclean)
+        {
             _vm = new MainViewModel(unclean);
             _win = new Views.MainWindow(_vm);
             MainWindow = _win;
             _vm.AttachWindow(_win);
             _vm.OpenRequested += ShowMain;
             CreateTray();
-            if (!e.Args.Contains("--minimized")) _win.Show();
+
+            try { _splash?.Close(); } catch { }
+            _splash = null;
+
+            if (!e.Args.Contains("--minimized"))
+            {
+                _win.Show();
+                if (_vm.StartupSound) StartupChime.Play();
+            }
             if (unclean) _vm.StatusText = "Le dernier arrêt n'était pas propre : les rampes gamma de référence ont été réinitialisées.";
         }
 
@@ -62,9 +88,9 @@ namespace TacticalColor
             {
                 g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 g.Clear(Drawing.Color.Transparent);
-                using var green = new Drawing.SolidBrush(Drawing.Color.FromArgb(57, 255, 20));
-                using var dark = new Drawing.SolidBrush(Drawing.Color.FromArgb(12, 13, 15));
-                g.FillEllipse(green, 3, 3, 26, 26);
+                using var accent = new Drawing.SolidBrush(Drawing.Color.FromArgb(34, 211, 238));
+                using var dark = new Drawing.SolidBrush(Drawing.Color.FromArgb(7, 10, 14));
+                g.FillEllipse(accent, 3, 3, 26, 26);
                 g.FillEllipse(dark, 10, 10, 12, 12);
             }
             var menu = new Forms.ContextMenuStrip();

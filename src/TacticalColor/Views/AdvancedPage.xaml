@@ -9,28 +9,28 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Lift (noirs)" Style="{StaticResource SectionTitle}"/>
-                            <local:LabeledSlider Header="Master" Value="{Binding Current.Lift.Master, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Red" Value="{Binding Current.Lift.R, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Green" Value="{Binding Current.Lift.G, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Blue" Value="{Binding Current.Lift.B, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Maître" Value="{Binding Current.Lift.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Rouge" Value="{Binding Current.Lift.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Vert" Value="{Binding Current.Lift.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Bleu" Value="{Binding Current.Lift.B, Mode=TwoWay}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Gamma (tons moyens)" Style="{StaticResource SectionTitle}"/>
-                            <local:LabeledSlider Header="Master" Value="{Binding Current.GradeGamma.Master, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Red" Value="{Binding Current.GradeGamma.R, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Green" Value="{Binding Current.GradeGamma.G, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Blue" Value="{Binding Current.GradeGamma.B, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Maître" Value="{Binding Current.GradeGamma.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Rouge" Value="{Binding Current.GradeGamma.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Vert" Value="{Binding Current.GradeGamma.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Bleu" Value="{Binding Current.GradeGamma.B, Mode=TwoWay}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Gain (blancs)" Style="{StaticResource SectionTitle}"/>
-                            <local:LabeledSlider Header="Master" Value="{Binding Current.Gain.Master, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Red" Value="{Binding Current.Gain.R, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Green" Value="{Binding Current.Gain.G, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Blue" Value="{Binding Current.Gain.B, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Maître" Value="{Binding Current.Gain.Master, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Rouge" Value="{Binding Current.Gain.R, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Vert" Value="{Binding Current.Gain.G, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Bleu" Value="{Binding Current.Gain.B, Mode=TwoWay}"/>
                             <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Content="Remettre Lift / Gamma / Gain à zéro" Command="{Binding ResetGradeCommand}"/>
                         </StackPanel>
                     </Border>
@@ -40,15 +40,15 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Balance et tons" Style="{StaticResource SectionTitle}"/>
-                            <local:LabeledSlider Header="Exposure" Value="{Binding Current.Exposure, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Contrast" Value="{Binding Current.Contrast, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Exposition" Value="{Binding Current.Exposure, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Contraste" Value="{Binding Current.Contrast, Mode=TwoWay}"/>
                             <local:LabeledSlider Header="Saturation" Value="{Binding Current.Saturation, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="White Balance : température" Value="{Binding Current.Temperature, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="White Balance : teinte" Value="{Binding Current.Tint, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Shadows" Value="{Binding Current.Shadows, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Midtones" Value="{Binding Current.Midtones, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Highlights" Value="{Binding Current.Highlights, Mode=TwoWay}"/>
-                            <TextBlock Style="{StaticResource Muted}" Text="Ces curseurs sont les mêmes que sur la page Classic Filters."/>
+                            <local:LabeledSlider Header="Balance des blancs : température" Value="{Binding Current.Temperature, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Balance des blancs : teinte" Value="{Binding Current.Tint, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Ombres" Value="{Binding Current.Shadows, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Tons moyens" Value="{Binding Current.Midtones, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Hautes lumières" Value="{Binding Current.Highlights, Mode=TwoWay}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Ces curseurs sont les mêmes que sur la page Accueil."/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">

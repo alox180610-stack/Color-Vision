@@ -71,23 +71,31 @@ namespace TacticalColor.Services
             return p;
         }
 
-        /// <summary>Points de départ à ajuster selon votre écran et votre goût. Ce ne sont pas des réglages « officiels » de jeu.</summary>
+        /// <summary>Noms des anciens profils d'usine, remplacés une seule fois par ceux ci-dessous.</summary>
+        public static readonly string[] LegacyFactoryNames =
+        {
+            "Default", "Fortnite Competitive", "Fortnite Bright", "Rust", "Valorant", "Custom Profile",
+        };
+
+        /// <summary>Points de départ à ajuster selon votre écran et votre goût. Ce ne sont pas des réglages « officiels ».</summary>
         public static List<Profile> FactoryProfiles()
         {
             static Profile P(string name, string desc, Action<ColorSettings> f)
             { var p = new Profile { Name = name, Description = desc }; f(p.Settings); return p; }
             return new List<Profile>
             {
-                P("Default", "Aucun changement : rendu neutre.", s => { }),
-                P("Fortnite Competitive", "Contraste et saturation en hausse, ombres relevées pour repérer les silhouettes.",
-                    s => { s.Contrast = 12; s.Saturation = 25; s.Shadows = 30; s.Gamma = 1.12; s.Clarity = 15; }),
-                P("Fortnite Bright", "Image plus lumineuse, détails dans les zones sombres.",
-                    s => { s.Brightness = 12; s.Exposure = 10; s.Shadows = 40; s.Gamma = 1.2; s.Saturation = 15; s.Dehaze = 10; }),
-                P("Rust", "Ombres et nuits plus lisibles, légère réduction de voile.",
-                    s => { s.Shadows = 45; s.Gamma = 1.25; s.Contrast = 10; s.Dehaze = 25; s.Saturation = 10; }),
-                P("Valorant", "Couleurs plus marquées pour distinguer les contours ennemis.",
-                    s => { s.Saturation = 20; s.Contrast = 10; s.Clarity = 20; s.Gamma = 1.05; s.Highlights = -8; }),
-                P("Custom Profile", "Profil libre à personnaliser.", s => { }),
+                P("Jeu", "Contraste et ombres relevés pour mieux distinguer les silhouettes.",
+                    s => { s.Contrast = 12; s.Saturation = 20; s.Shadows = 32; s.Gamma = 1.12; s.Clarity = 15; }),
+                P("Média", "Léger renfort de contraste et de couleur pour les films et les vidéos.",
+                    s => { s.Contrast = 8; s.Saturation = 10; s.Highlights = -6; s.Gamma = 1.02; }),
+                P("Désaturé", "Image presque en noir et blanc, couleurs très atténuées.",
+                    s => { s.Saturation = -70; s.Contrast = 5; }),
+                P("Froid", "Blancs tirés vers le bleu.",
+                    s => { s.Temperature = -28; s.Tint = -4; }),
+                P("Chaud", "Blancs tirés vers l'orange.",
+                    s => { s.Temperature = 30; s.Tint = 3; }),
+                P("Mode nuit", "Moins lumineux et plus chaud, pour une utilisation le soir.",
+                    s => { s.Brightness = -18; s.Temperature = 42; s.Saturation = -10; s.Gamma = 1.05; }),
             };
         }
     }

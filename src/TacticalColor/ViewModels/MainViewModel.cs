@@ -27,6 +27,7 @@ namespace TacticalColor.ViewModels
         string _status = "Prêt", _profileName = "";
         bool _showIdeal, _refreshingLuts;
         BitmapSource? _before, _after;
+        PreviewRenderer.SourceImage? _previewSource;
 
         public event Action? OpenRequested;
 
@@ -36,6 +37,7 @@ namespace TacticalColor.ViewModels
             _engine.UncleanLastExit = uncleanLastExit;
             _engine.FiltersEnabled = _state.FiltersEnabled;
             foreach (var p in _store.LoadProfiles()) Profiles.Add(p);
+            MigrateProfilesIfNeeded();
             SelectedProfile = Profiles.FirstOrDefault(p => p.Id == _state.ActiveProfileId) ?? Profiles.FirstOrDefault();
 
             _applyTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(30) };
@@ -89,6 +91,18 @@ namespace TacticalColor.ViewModels
         public BitmapSource? BeforeImage { get => _before; private set => Set(ref _before, value); }
         public BitmapSource? AfterImage { get => _after; private set => Set(ref _after, value); }
         public bool ShowIdeal { get => _showIdeal; set { if (Set(ref _showIdeal, value)) UpdatePreview(); } }
+
+        /// <summary>Petit son au démarrage de l'application.</summary>
+        public bool StartupSound
+        {
+            get => _state.StartupSound;
+            set { if (_state.StartupSound != value) { _state.StartupSound = value; Raise(); ScheduleSave(); } }
+        }
+
+        /// <summary>Phrase affichée sous l'aperçu : elle dit toujours d'où vient l'image.</summary>
+        public string PreviewSourceNote => _previewSource == null
+            ? "Mire de test intégrée, calculée par l'application. Ce n'est pas une capture en direct de votre écran ni d'un jeu."
+            : $"Votre image : {_previewSource.FileName}. Les mêmes calculs qu'à l'écran lui sont appliqués ; ce n'est pas une capture en direct.";
 
         public bool FiltersEnabled
         {
@@ -159,11 +173,40 @@ namespace TacticalColor.ViewModels
         public ICommand ClearLutCommand { get; private set; } = null!;
         public ICommand DeleteLutCommand { get; private set; } = null!;
         public ICommand ResetGradeCommand { get; private set; } = null!;
+        public ICommand ResetBasicCommand { get; private set; } = null!;
+        public ICommand ResetColorCommand { get; private set; } = null!;
+        public ICommand ResetTonesCommand { get; private set; } = null!;
+        public ICommand LoadPreviewImageCommand { get; private set; } = null!;
+        public ICommand UseTestPatternCommand { get; private set; } = null!;
 
         void BuildCommands()
         {
             ToggleFiltersCommand = new RelayCommand(() => FiltersEnabled = !FiltersEnabled);
             ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = "Réglages de l'écran remis à zéro"; });
+            ResetBasicCommand = new RelayCommand(() =>
+            {
+                Current.Brightness = 0; Current.Contrast = 0; Current.Gamma = 1; Current.Exposure = 0; Current.Saturation = 0;
+                StatusText = "Section Basique remise à zéro";
+            });
+            ResetColorCommand = new RelayCommand(() =>
+            {
+                Current.Temperature = 0; Current.Tint = 0; Current.Red = 0; Current.Green = 0; Current.Blue = 0;
+                StatusText = "Section Couleur remise à zéro";
+            });
+            ResetTonesCommand = new RelayCommand(() =>
+            {
+                Current.Shadows = 0; Current.Highlights = 0; Current.Clarity = 0; Current.Dehaze = 0;
+                StatusText = "Section Tons remise à zéro";
+            });
+            LoadPreviewImageCommand = new RelayCommand(LoadPreviewImage);
+            UseTestPatternCommand = new RelayCommand(() =>
+            {
+                if (_previewSource == null) return;
+                _previewSource = null;
+                BeforeImage = null; UpdatePreview();
+                Raise(nameof(PreviewSourceNote));
+                StatusText = "Aperçu : retour à la mire de test intégrée";
+            }, () => _previewSource != null);
             ResetGradeCommand = new RelayCommand(() =>
             {
                 Current.Lift.Reset(); Current.GradeGamma.Reset(); Current.Gain.Reset(); Current.Midtones = 0;
@@ -310,10 +353,49 @@ namespace TacticalColor.ViewModels
 
         void UpdatePreview()
         {
-            BeforeImage ??= PreviewRenderer.Render(null, false);
+            BeforeImage ??= PreviewRenderer.Render(null, false, _previewSource);
             if (_selected == null) { AfterImage = BeforeImage; return; }
             var pipe = new ColorPipeline(_selected.Settings, _engine.Luts.Get(_selected.Settings.LutFile));
-            AfterImage = FiltersEnabled && _selected.Enabled ? PreviewRenderer.Render(pipe, ShowIdeal) : BeforeImage;
+            AfterImage = FiltersEnabled && _selected.Enabled ? PreviewRenderer.Render(pipe, ShowIdeal, _previewSource) : BeforeImage;
+        }
+
+        /// <summary>Charge une image de l'utilisateur et recalcule l'aperçu dessus.</summary>
+        void LoadPreviewImage()
+        {
+            var dlg = new OpenFileDialog
+            {
+                Filter = "Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Tous les fichiers (*.*)|*.*"
+            };
+            if (dlg.ShowDialog() != true) return;
+            try
+            {
+                _previewSource = PreviewRenderer.Load(dlg.FileName);
+                BeforeImage = null; UpdatePreview();
+                Raise(nameof(PreviewSourceNote));
+                StatusText = $"Aperçu calculé sur votre image : {_previewSource.FileName}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Image illisible :\n" + ex.Message, "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Remplace une seule fois les anciens profils d'usine par les nouveaux,
+        /// sans toucher aux profils créés par l'utilisateur.
+        /// </summary>
+        void MigrateProfilesIfNeeded()
+        {
+            if (_state.ProfilesVersion >= 1) return;
+            var mine = Profiles.Where(p => !StorageService.LegacyFactoryNames
+                             .Any(n => n.Equals(p.Name, StringComparison.OrdinalIgnoreCase))).ToList();
+            Profiles.Clear();
+            foreach (var f in StorageService.FactoryProfiles()) Profiles.Add(f);
+            foreach (var p in mine)
+                if (!Profiles.Any(x => x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase))) Profiles.Add(p);
+            _state.ProfilesVersion = 1;
+            _store.SaveProfiles(Profiles);
+            _store.SaveState(_state);
         }
 
         // ------------------------------------------------------------ profils : fichiers

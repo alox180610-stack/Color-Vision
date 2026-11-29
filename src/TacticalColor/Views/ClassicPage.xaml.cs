@@ -8,15 +8,25 @@ namespace TacticalColor.Views
 {
     public partial class ClassicPage : UserControl
     {
+        const string ChevronUp = "", ChevronDown = "";
+
         public ClassicPage() => InitializeComponent();
 
-        void Sub_Checked(object sender, RoutedEventArgs e)
+        /// <summary>Replie ou déplie une section de réglages.</summary>
+        void Section_Click(object sender, RoutedEventArgs e)
         {
-            if (PanelBasic == null || PanelColor == null || PanelTones == null) return; // pendant le chargement
-            var tag = ((RadioButton)sender).Tag as string;
-            PanelBasic.Visibility = tag == "Basic" ? Visibility.Visible : Visibility.Collapsed;
-            PanelColor.Visibility = tag == "Color" ? Visibility.Visible : Visibility.Collapsed;
-            PanelTones.Visibility = tag == "Tones" ? Visibility.Visible : Visibility.Collapsed;
+            if (sender is not Button btn) return;
+            FrameworkElement? panel = (btn.Tag as string) switch
+            {
+                "Basic" => PanelBasic,
+                "Color" => PanelColor,
+                "Tones" => PanelTones,
+                _ => null
+            };
+            if (panel == null) return;
+            bool open = panel.Visibility == Visibility.Visible;
+            panel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+            btn.Content = open ? ChevronDown : ChevronUp;
         }
 
         /// <summary>Un clic sur un profil l'applique à l'écran ciblé.</summary>

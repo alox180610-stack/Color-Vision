@@ -2,89 +2,154 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:TacticalColor.Views">
-    <Grid Margin="0,6,0,0">
+    <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="200"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="330"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Profils : un clic applique le profil à l'écran ciblé -->
-        <Grid Margin="0,0,16,12">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <TextBlock Text="Profils" Style="{StaticResource SectionTitle}"/>
-            <ListBox Grid.Row="1" Style="{StaticResource CardList}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
-                     PreviewMouseLeftButtonUp="Profiles_MouseUp">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                            <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Grid>
+        <!-- ===================== Colonne gauche : profils ===================== -->
+        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-        <!-- Réglages : trois sous-onglets -->
-        <Grid Grid.Column="1" Margin="0,0,16,12">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <StackPanel Orientation="Horizontal">
-                <RadioButton Style="{StaticResource SubTab}" Content="Basique" Tag="Basic" IsChecked="True" Checked="Sub_Checked"/>
-                <RadioButton Style="{StaticResource SubTab}" Content="Couleur" Tag="Color" Checked="Sub_Checked"/>
-                <RadioButton Style="{StaticResource SubTab}" Content="Tons" Tag="Tones" Checked="Sub_Checked"/>
-            </StackPanel>
-            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="20,18">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid>
-                        <StackPanel x:Name="PanelBasic">
-                            <local:LabeledSlider Header="Brightness" Value="{Binding Current.Brightness, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Contrast" Value="{Binding Current.Contrast, Mode=TwoWay}"/>
+                <Grid Margin="15,16,10,8">
+                    <TextBlock Text="PROFILS" Style="{StaticResource MicroTitle}"/>
+                    <Button HorizontalAlignment="Right" Width="24" Height="24" Margin="0" Style="{StaticResource IconButton}"
+                            Content="&#xE710;" Foreground="{StaticResource AccentBrush}" Command="{Binding SaveProfileCommand}"
+                            ToolTip="Créer un profil à partir des réglages actuels de l'écran ciblé"/>
+                </Grid>
+
+                <ListBox Grid.Row="1" Margin="7,0,7,0" Style="{StaticResource SideList}"
+                         ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                         PreviewMouseLeftButtonUp="Profiles_MouseUp">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Description}">
+                                <TextBlock Text="&#x2022;" FontSize="15" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,0,0" Padding="15,13">
+                    <CheckBox Style="{StaticResource TcSwitch}" Content="Filtres actifs" FontSize="12"
+                              IsChecked="{Binding FiltersEnabled, Mode=TwoWay}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ===================== Colonne centrale : réglages ===================== -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="20,14,16,0">
+            <StackPanel Margin="0,0,0,14">
+
+                <!-- Basique -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <Border Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="16,11" CornerRadius="10,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="BASIQUE" Style="{StaticResource CardCaption}"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE7A7;" Command="{Binding ResetBasicCommand}" ToolTip="Remettre les réglages de cette section à zéro"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE70E;" Tag="Basic" Click="Section_Click" ToolTip="Replier ou déplier"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel x:Name="PanelBasic" Margin="18,16,18,6">
+                            <local:LabeledSlider Header="Luminosité" Value="{Binding Current.Brightness, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Contraste" Value="{Binding Current.Contrast, Mode=TwoWay}"/>
                             <local:LabeledSlider Header="Gamma" Minimum="0.5" Maximum="2.5" Step="0.01" DefaultValue="1" Format="0.00" Value="{Binding Current.Gamma, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Exposure" Value="{Binding Current.Exposure, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Exposition" Value="{Binding Current.Exposure, Mode=TwoWay}"/>
                             <local:LabeledSlider Header="Saturation" Value="{Binding Current.Saturation, Mode=TwoWay}"/>
                         </StackPanel>
-                        <StackPanel x:Name="PanelColor" Visibility="Collapsed">
-                            <local:LabeledSlider Header="Temperature" Value="{Binding Current.Temperature, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Tint" Value="{Binding Current.Tint, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Red" Value="{Binding Current.Red, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Green" Value="{Binding Current.Green, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Blue" Value="{Binding Current.Blue, Mode=TwoWay}"/>
-                        </StackPanel>
-                        <StackPanel x:Name="PanelTones" Visibility="Collapsed">
-                            <local:LabeledSlider Header="Shadows" Value="{Binding Current.Shadows, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Highlights" Value="{Binding Current.Highlights, Mode=TwoWay}"/>
-                            <local:LabeledSlider Header="Clarity (approx.)" Value="{Binding Current.Clarity, Mode=TwoWay}" ToolTip="Courbe en S sur les tons moyens, pas du contraste local."/>
-                            <local:LabeledSlider Header="Dehaze (approx.)" Value="{Binding Current.Dehaze, Mode=TwoWay}" ToolTip="Noirs plus profonds et couleurs plus vives, sans analyse d'image."/>
-                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" Text="Lift, Gamma, Gain, Midtones et les LUT sont dans l'onglet 3D LUT."/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </Border>
-        </Grid>
+                    </StackPanel>
+                </Border>
 
-        <!-- Aperçu et actions -->
-        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,0,12">
+                <!-- Couleur -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <Border Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="16,11" CornerRadius="10,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="COULEUR" Style="{StaticResource CardCaption}"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE7A7;" Command="{Binding ResetColorCommand}" ToolTip="Remettre les réglages de cette section à zéro"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE70E;" Tag="Color" Click="Section_Click" ToolTip="Replier ou déplier"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel x:Name="PanelColor" Margin="18,16,18,6">
+                            <local:LabeledSlider Header="Température" Value="{Binding Current.Temperature, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Teinte" Value="{Binding Current.Tint, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Rouge" Value="{Binding Current.Red, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Vert" Value="{Binding Current.Green, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Bleu" Value="{Binding Current.Blue, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tons -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <Border Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="16,11" CornerRadius="10,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="TONS" Style="{StaticResource CardCaption}"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE7A7;" Command="{Binding ResetTonesCommand}" ToolTip="Remettre les réglages de cette section à zéro"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE70E;" Tag="Tones" Click="Section_Click" ToolTip="Replier ou déplier"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel x:Name="PanelTones" Margin="18,16,18,6">
+                            <local:LabeledSlider Header="Ombres" Value="{Binding Current.Shadows, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Hautes lumières" Value="{Binding Current.Highlights, Mode=TwoWay}"/>
+                            <local:LabeledSlider Header="Clarté (approximation)" Value="{Binding Current.Clarity, Mode=TwoWay}" ToolTip="Courbe en S sur les tons moyens, pas du contraste local."/>
+                            <local:LabeledSlider Header="Voile / Dehaze (approximation)" Value="{Binding Current.Dehaze, Mode=TwoWay}" ToolTip="Noirs plus profonds et couleurs plus vives, sans analyse d'image."/>
+                            <TextBlock Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" Text="Lift, Gamma, Gain, les tons moyens et les LUT sont dans l'onglet 3D LUT."/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===================== Colonne droite : aperçu et actions ===================== -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Margin="0,14,20,0">
+            <StackPanel Margin="0,0,0,14">
+
                 <local:PreviewPanel/>
-                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Actions rapides" Style="{StaticResource SectionTitle}"/>
-                        <CheckBox Style="{StaticResource TcSwitch}" Content="Filtres actifs" IsChecked="{Binding FiltersEnabled, Mode=TwoWay}" Margin="0,0,0,12"/>
-                        <WrapPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Content="Réinitialiser les réglages" Command="{Binding ResetCurrentCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Restaurer Windows" Command="{Binding RestoreOriginalCommand}" ToolTip="Désactive les filtres et remet l'affichage d'origine"/>
-                        </WrapPanel>
-                        <TextBlock Style="{StaticResource Muted}" Text="{Binding ToggleHotkey.Display, StringFormat='Activer ou désactiver : {0}'}"/>
+                        <TextBlock Text="ÉCRAN CIBLÉ" Style="{StaticResource MicroTitle}" Margin="0,0,0,10"/>
+                        <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor, Mode=TwoWay}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" FontSize="10.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource AccentBrush}" FontSize="10.5" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="10.5" Margin="0,2,0,0"
+                                   Text="Tous les curseurs et les profils agissent sur cet écran uniquement. La saturation, elle, passe par Windows et touche tout le bureau."/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="0,0,0,0">
+
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="{Binding SelectedMonitorTitle}" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="{Binding SelectedMonitor.Details}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
-                        <TextBlock Text="{Binding SelectedMonitor.Status}" Foreground="{StaticResource AccentBrush}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="ACTIONS RAPIDES" Style="{StaticResource MicroTitle}" Margin="0,0,0,12"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Réinitialiser les réglages" Command="{Binding ResetCurrentCommand}" Margin="0,0,0,8"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Restaurer Windows" Command="{Binding RestoreOriginalCommand}" Margin="0,0,0,10"
+                                ToolTip="Désactive les filtres et remet l'affichage d'origine"/>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="10.5" Text="{Binding ToggleHotkey.Display, StringFormat='Activer ou désactiver : {0}'}"/>
                     </StackPanel>
                 </Border>
+
             </StackPanel>
         </ScrollViewer>
     </Grid>
