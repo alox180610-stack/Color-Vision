@@ -22,6 +22,7 @@
                 <StackPanel>
                     <TextBlock Text="Comportement" Style="{StaticResource SectionTitle}"/>
                     <CheckBox Style="{StaticResource TcSwitch}" Content="Fermer la fenêtre = réduire dans la zone de notification (les filtres restent actifs)" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" Margin="0,0,0,14"/>
+                    <CheckBox Style="{StaticResource TcSwitch}" Content="Petit son à l'ouverture de l'application" IsChecked="{Binding StartupSound, Mode=TwoWay}" Margin="0,0,0,14"/>
                     <local:LabeledSlider Header="Réappliquer les filtres toutes les N secondes (0 = jamais)" Minimum="0" Maximum="30" DefaultValue="3" Format="0 \s" Value="{Binding ReapplySeconds, Mode=TwoWay}"/>
                     <TextBlock Style="{StaticResource Muted}" Text="Certains jeux ou pilotes réinitialisent la rampe gamma (au changement de fenêtre par exemple). Cette réapplication périodique la remet en place."/>
                 </StackPanel>

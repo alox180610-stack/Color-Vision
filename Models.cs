@@ -78,6 +78,10 @@ namespace TacticalColor.Services
         public bool FiltersEnabled { get; set; } = true;
         public bool MinimizeToTray { get; set; } = true;
         public int ReapplySeconds { get; set; } = 3;
+        /// <summary>Petit son joué quand l'application s'ouvre.</summary>
+        public bool StartupSound { get; set; } = true;
+        /// <summary>Version des profils d'usine déjà installés (sert à remplacer les anciens une seule fois).</summary>
+        public int ProfilesVersion { get; set; }
         public string? SelectedMonitorKey { get; set; }
         public string? ActiveProfileId { get; set; }
         public HotkeyBinding ToggleHotkey { get; set; } = HotkeyBinding.Make("F9");
