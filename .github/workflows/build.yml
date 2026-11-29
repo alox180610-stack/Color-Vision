@@ -1,0 +1,28 @@
+name: Build Tactical Color
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Auto-test du noyau couleur
+        run: dotnet run --project tests/CoreSelfTest -c Release
+      - name: Publication de l'exe autonome
+        run: dotnet publish src/TacticalColor/TacticalColor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Installateur
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/TacticalColor.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TacticalColor
+          path: |
+            publish/TacticalColor.exe
+            dist/*.exe
