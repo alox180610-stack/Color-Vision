@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Vision — les couleurs de votre écran, réglées par vous</title>
+<meta name="description" content="Application Windows gratuite qui règle les couleurs de l'écran, écran par écran. Six préréglages, LUT .cube, raccourcis clavier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070A0E;color:#E6EDF3;font-family:Inter,system-ui,-apple-system,sans-serif;
+     -webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:#22D3EE;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.muted{color:#8A99A8}
+h1,h2,h3{line-height:1.2;margin:0}
+section{padding:96px 0;border-top:1px solid #151C24}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#8A99A8;text-transform:uppercase;margin-bottom:14px}
+
+nav{position:sticky;top:0;z-index:30;background:rgba(7,10,14,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid #151C24}
+nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.mark{width:22px;height:22px;border-radius:50%;background:#22D3EE;position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#070A0E}
+.brand{font-weight:700;letter-spacing:.09em;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:9px;padding:11px 20px;font-weight:600;
+     font-size:14px;cursor:pointer;border:1px solid transparent;font-family:inherit}
+.btn-primary{background:#22D3EE;color:#04171C}
+.btn-primary:hover{background:#7FE9F7;text-decoration:none}
+.btn-ghost{background:transparent;color:#E6EDF3;border-color:#232D38}
+.btn-ghost:hover{background:#0F141A;text-decoration:none}
+nav .btn{padding:8px 16px;font-size:13px}
+
+.hero{padding:110px 0 86px;text-align:center}
+.hero h1{font-size:62px;font-weight:700;letter-spacing:-.025em}
+.hero .sub{font-size:19px;color:#8A99A8;max-width:620px;margin:22px auto 0}
+.hero .cta{display:flex;gap:12px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #232D38;background:#0F141A;
+      border-radius:999px;padding:6px 14px;font-size:12px;color:#8A99A8;margin-bottom:28px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22D3EE}
+
+.card{background:#0F141A;border:1px solid #232D38;border-radius:14px;padding:26px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card h3{font-size:16px;margin-bottom:8px}
+.card p{margin:0;color:#8A99A8;font-size:14px}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
+.chip{border:1px solid #232D38;background:#0F141A;color:#8A99A8;border-radius:8px;padding:8px 15px;
+      font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip:hover{background:#161D25;color:#E6EDF3}
+.chip.on{background:#22D3EE;color:#04171C;border-color:#22D3EE}
+
+.compare{position:relative;border:1px solid #232D38;border-radius:12px;overflow:hidden;
+         background:#000;cursor:ew-resize;user-select:none;touch-action:none}
+.compare canvas{display:block;width:100%;height:auto}
+.compare .after{position:absolute;inset:0;overflow:hidden}
+.compare .after canvas{position:absolute;top:0;left:0;height:100%}
+.bar{position:absolute;top:0;bottom:0;width:2px;background:#22D3EE;pointer-events:none}
+.knob{position:absolute;top:50%;width:34px;height:34px;border-radius:50%;background:#22D3EE;
+      transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+      pointer-events:none;box-shadow:0 2px 14px rgba(0,0,0,.5)}
+.tag{position:absolute;top:12px;background:rgba(4,8,12,.74);color:#E6EDF3;font-size:10px;font-weight:700;
+     letter-spacing:.1em;padding:5px 10px;border-radius:5px;pointer-events:none}
+
+.drop{margin-top:16px;border:1px dashed #2C3A48;border-radius:12px;padding:20px;text-align:center;
+      color:#8A99A8;font-size:13.5px}
+.drop.hot{border-color:#22D3EE;background:#0C1A1F}
+
+/* reproduction compacte de l'interface */
+.ui{border:1px solid #232D38;border-radius:12px;overflow:hidden;background:#070A0E;font-size:11px}
+.ui-top{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;background:#0F141A;
+        border-bottom:1px solid #232D38}
+.ui-tabs{display:flex;gap:3px}
+.ui-tab{padding:5px 11px;border-radius:5px;color:#8A99A8;font-weight:600;font-size:10px;letter-spacing:.06em}
+.ui-tab.on{background:#22D3EE;color:#04171C}
+.ui-body{display:flex;min-height:300px}
+.ui-side{width:150px;background:#0F141A;border-right:1px solid #232D38;padding:12px 8px}
+.ui-prof{padding:7px 10px;border-radius:6px;color:#E6EDF3;display:flex;gap:7px;align-items:center}
+.ui-prof.on{background:#161D25;color:#22D3EE}
+.ui-main{flex:1;padding:12px}
+.ui-card{background:#0F141A;border:1px solid #232D38;border-radius:9px;margin-bottom:10px;overflow:hidden}
+.ui-head{background:#161D25;border-bottom:1px solid #232D38;padding:8px 12px;font-weight:700;
+         letter-spacing:.08em;font-size:10px}
+.ui-sl{padding:9px 12px}
+.ui-row{display:flex;justify-content:space-between;color:#E6EDF3;margin-bottom:6px}
+.ui-track{height:3px;border-radius:2px;background:#1C242D;position:relative}
+.ui-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#22D3EE}
+.ui-right{width:170px;background:#0F141A;border-left:1px solid #232D38;padding:12px}
+
+ul.clean{margin:0;padding-left:20px;color:#8A99A8;font-size:14px}
+ul.clean li{margin-bottom:9px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding-left:46px;margin-bottom:22px;color:#8A99A8;font-size:14.5px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:9px;
+  background:#0F141A;border:1px solid #232D38;color:#22D3EE;font-weight:700;display:flex;
+  align-items:center;justify-content:center;font-size:13px}
+ol.steps b{color:#E6EDF3;font-weight:600}
+footer{padding:48px 0;border-top:1px solid #151C24;color:#8A99A8;font-size:13px}
+@media(max-width:820px){
+  .hero h1{font-size:40px}.g3,.g2{grid-template-columns:1fr}
+  .ui-side,.ui-right{display:none}section{padding:64px 0}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="mark"></div><div class="brand">COLOR VISION</div>
+  <div style="flex:1"></div>
+  <a class="btn btn-ghost" href="https://github.com/alox180610-stack/Color-Vision">Code source</a>
+  <a class="btn btn-primary" href="https://github.com/alox180610-stack/Color-Vision/releases/latest">Télécharger</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="pill"><span class="dot"></span>Windows 10 et 11 · 64 bits · gratuit</div>
+  <h1>Les couleurs de votre écran,<br>réglées par vous.</h1>
+  <p class="sub">Luminosité, contraste, gamma, température, saturation — écran par écran,
+     en temps réel, sans toucher à vos jeux ni installer de pilote.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/alox180610-stack/Color-Vision/releases/latest">Télécharger pour Windows</a>
+    <a class="btn btn-ghost" href="#apercu">Voir ce que ça donne</a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:18px">Installateur d'environ 50 Mo · aucune inscription · aucune donnée envoyée</p>
+</div></header>
+
+<section id="apercu"><div class="wrap">
+  <div class="eyebrow">Avant-goût</div>
+  <h2 style="font-size:34px">Essayez tout de suite, ici même</h2>
+  <p class="muted" style="max-width:640px;margin-top:12px">Cette démonstration applique
+     <b style="color:#E6EDF3">les formules exactes de l'application</b>, calculées dans votre navigateur.
+     Glissez la barre, changez de préréglage — et déposez une capture de votre jeu pour voir ce que ça donnerait chez vous.</p>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="compare" id="cmp">
+    <canvas id="cBefore"></canvas>
+    <div class="after" id="after"><canvas id="cAfter"></canvas></div>
+    <div class="bar" id="bar"></div>
+    <div class="knob" id="knob">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#04171C" stroke-width="2.4"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-4 5 4 5M15 7l4 5-4 5"/></svg>
+    </div>
+    <div class="tag" style="left:12px">AVANT</div>
+    <div class="tag" style="right:12px">APRÈS</div>
+  </div>
+
+  <div class="drop" id="drop">
+    Déposez une image ici, ou <label style="color:#22D3EE;cursor:pointer;text-decoration:underline">choisissez un fichier<input id="file" type="file" accept="image/*" hidden></label>
+    — elle reste sur votre ordinateur, rien n'est envoyé.
+    <span id="resetImg" style="display:none"> · <a href="#" id="back">revenir à l'image d'origine</a></span>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">L'application</div>
+  <h2 style="font-size:34px">Tout sur une seule page</h2>
+  <p class="muted" style="max-width:640px;margin:12px 0 28px">Les profils à gauche, les réglages au centre,
+     l'aperçu et l'écran ciblé à droite. Chaque section se replie.</p>
+  
+<div class="ui">
+  <div class="ui-top">
+    <div class="mark" style="width:14px;height:14px"></div>
+    <div class="brand" style="font-size:11px">COLOR VISION</div>
+    <div class="ui-tabs">
+      <div class="ui-tab on">ACCUEIL</div><div class="ui-tab">3D LUT</div>
+      <div class="ui-tab">PROFILS</div><div class="ui-tab">ÉCRANS</div><div class="ui-tab">RÉGLAGES</div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="pill" style="margin:0;padding:4px 11px;font-size:10px"><span class="dot"></span>ACTIF</div>
+  </div>
+  <div class="ui-body">
+    <div class="ui-side">
+      <div style="color:#8A99A8;font-size:9px;font-weight:700;letter-spacing:.13em;padding:4px 10px 10px">PROFILS</div>
+      <div class="ui-prof on"><span style="width:4px;height:4px;border-radius:50%;background:#22D3EE"></span>Jeu</div><div class="ui-prof"><span style="width:4px;height:4px;border-radius:50%;background:#8A99A8"></span>Média</div><div class="ui-prof"><span style="width:4px;height:4px;border-radius:50%;background:#8A99A8"></span>Désaturé</div><div class="ui-prof"><span style="width:4px;height:4px;border-radius:50%;background:#8A99A8"></span>Froid</div><div class="ui-prof"><span style="width:4px;height:4px;border-radius:50%;background:#8A99A8"></span>Chaud</div><div class="ui-prof"><span style="width:4px;height:4px;border-radius:50%;background:#8A99A8"></span>Mode nuit</div>
+    </div>
+    <div class="ui-main">
+      <div class="ui-card"><div class="ui-head">BASIQUE</div><div class="ui-sl"><div class="ui-row"><span>Luminosité</span><span style="color:#22D3EE;font-weight:600">0</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:50%"></div></div><div class="ui-row"><span>Contraste</span><span style="color:#22D3EE;font-weight:600">+12</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:56%"></div></div><div class="ui-row"><span>Gamma</span><span style="color:#22D3EE;font-weight:600">1.08</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:29%"></div></div><div class="ui-row"><span>Exposition</span><span style="color:#22D3EE;font-weight:600">0</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:50%"></div></div><div class="ui-row"><span>Saturation</span><span style="color:#22D3EE;font-weight:600">+90</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:95%"></div></div></div></div>
+      <div class="ui-card"><div class="ui-head">COULEUR</div><div class="ui-sl"><div class="ui-row"><span>Température</span><span style="color:#22D3EE;font-weight:600">0</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:50%"></div></div><div class="ui-row"><span>Teinte</span><span style="color:#22D3EE;font-weight:600">0</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:50%"></div></div><div class="ui-row"><span>Rouge</span><span style="color:#22D3EE;font-weight:600">0</span></div><div class="ui-track" style="margin-bottom:11px"><div class="ui-fill" style="width:50%"></div></div></div></div>
+    </div>
+    <div class="ui-right">
+      <div style="color:#8A99A8;font-size:9px;font-weight:700;letter-spacing:.13em;margin-bottom:9px">APERÇU</div>
+      <div style="border:1px solid #232D38;border-radius:6px;height:84px;overflow:hidden;position:relative">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#13233F,#3C4E6E 55%,#C2764A)"></div>
+        <div style="position:absolute;left:50%;right:0;top:0;bottom:0;
+             background:linear-gradient(180deg,#0F2A5C,#3E5C96 55%,#E8812F)"></div>
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:#22D3EE"></div>
+      </div>
+      <div style="color:#8A99A8;font-size:9.5px;margin-top:8px">Avant / après, barre à glisser</div>
+      <div style="margin-top:12px;background:#161D25;border:1px solid #232D38;border-radius:7px;padding:8px">
+        <div style="color:#E6EDF3;font-weight:600;font-size:10.5px">MSI MAG 274CXF</div>
+        <div style="color:#8A99A8;font-size:9px;margin-top:2px">2560 × 1440 · 280 Hz</div>
+        <div style="color:#22D3EE;font-size:9px;margin-top:5px">Rampe appliquée</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Ce que ça fait</div>
+  <h2 style="font-size:34px;margin-bottom:28px">Les fonctions, sans promesse en l'air</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Écran par écran</h3><p>Chaque écran a ses propres réglages. Branchez un second moniteur, il est détecté et gardé en mémoire.</p></div>
+    <div class="card"><h3>Six préréglages</h3><p>Jeu, Média, Désaturé, Froid, Chaud, Mode nuit. Un clic les applique. Vous pouvez créer les vôtres.</p></div>
+    <div class="card"><h3>Quatorze réglages</h3><p>Luminosité, contraste, gamma, exposition, saturation, température, teinte, RVB, ombres, hautes lumières, clarté, voile.</p></div>
+    <div class="card"><h3>LUT .cube</h3><p>Importez vos LUT. Exportez une LUT 3D 33³ qui contient tous vos réglages, utilisable dans un logiciel de montage.</p></div>
+    <div class="card"><h3>Raccourcis clavier</h3><p>Activer ou couper les filtres, passer au profil suivant, rouvrir la fenêtre — même en pleine partie.</p></div>
+    <div class="card"><h3>Aperçu avant / après</h3><p>Une barre à glisser, sur une mire de test ou sur votre propre capture d'écran.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Sous le capot</div>
+  <h2 style="font-size:34px;margin-bottom:20px">Comment ça marche</h2>
+  <div class="grid g2">
+    <div>
+      <p class="muted">L'application utilise deux fonctions documentées de Windows :</p>
+      <ul class="clean">
+        <li><b style="color:#E6EDF3">La rampe gamma</b> (<code>SetDeviceGammaRamp</code>) pour toute la courbe tonale, indépendamment sur chaque écran.</li>
+        <li><b style="color:#E6EDF3">L'effet couleur de l'API Magnification</b> pour la saturation.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ce qu'elle ne fait pas</h3>
+      <p>Aucune capture de votre écran. Aucune injection dans les jeux. Aucun pilote installé.
+         Aucun fichier de jeu modifié. Aucune donnée qui sort de votre machine.
+         Quitter l'application remet l'affichage exactement comme avant.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">À savoir avant de télécharger</div>
+  <h2 style="font-size:34px;margin-bottom:20px">Les limites, dites franchement</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Jeux en plein écran exclusif</h3>
+      <p>La saturation n'est pas appliquée : Windows contourne le compositeur. La courbe tonale, elle,
+         est le plus souvent conservée, mais certains jeux ou pilotes la réinitialisent. À tester jeu par jeu.
+         En fenêtré ou plein écran fenêtré, tout fonctionne.</p>
+    </div>
+    <div class="card">
+      <h3>Saturation sur tout le bureau</h3>
+      <p>Contrairement aux autres réglages, la saturation passe par une fonction globale de Windows :
+         elle agit sur l'ensemble du bureau, pas sur un seul écran.</p>
+    </div>
+    <div class="card">
+      <h3>HDR</h3>
+      <p>Quand le HDR est activé, Windows peut ignorer la rampe gamma. Utilisez l'application HDR désactivé.</p>
+    </div>
+    <div class="card">
+      <h3>Clarté et voile</h3>
+      <p>Ce sont des approximations tonales, pas du traitement local : l'application s'interdit d'analyser
+         l'image de vos jeux. Les LUT 3D sont appliquées par projection sur l'axe gris ; l'export, lui, est complet.</p>
+    </div>
+    <div class="card">
+      <h3>Anti-triche</h3>
+      <p>L'application n'injecte rien et ne lit aucun jeu, mais elle ne peut pas garantir la politique
+         de chaque éditeur. Vérifiez pour les jeux auxquels vous jouez.</p>
+    </div>
+    <div class="card">
+      <h3>Conflits possibles</h3>
+      <p>Veilleuse de Windows, vibrance numérique NVIDIA ou AMD, outils de calibrage : ils écrivent
+         dans la même rampe gamma.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Installation</div>
+  <h2 style="font-size:34px;margin-bottom:28px">En trois minutes</h2>
+  <ol class="steps">
+    <li><b>Téléchargez l'installateur</b> depuis le bouton en haut de cette page.</li>
+    <li><b>Windows va afficher un avertissement.</b> « Windows a protégé votre ordinateur » :
+        cliquez sur <i>Informations complémentaires</i>, puis <i>Exécuter quand même</i>.
+        Cet avertissement apparaît parce que le programme n'est pas signé par un certificat payant,
+        pas parce qu'il contient quelque chose de dangereux. Le code source est consultable.</li>
+    <li><b>Lancez Color Vision</b>, choisissez votre écran, cliquez sur un profil. C'est tout.</li>
+  </ol>
+  <div style="margin-top:36px"><a class="btn btn-primary" href="https://github.com/alox180610-stack/Color-Vision/releases/latest">Télécharger pour Windows</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="mark" style="width:16px;height:16px"></div>
+    <b style="font-size:13px">Color Vision</b>
+    <div style="flex:1"></div>
+    <a href="https://github.com/alox180610-stack/Color-Vision">Code source</a>
+    <a href="https://github.com/alox180610-stack/Color-Vision/releases/latest">Téléchargements</a>
+  </div>
+  <p style="margin-top:18px;max-width:640px">Logiciel gratuit pour Windows 10 et 11.
+     Aucune collecte de données. Les réglages restent sur votre ordinateur, dans votre dossier utilisateur.</p>
+</div></footer>
+
+<script>
+
+const LUMA=[0.2126,0.7152,0.0722], GM=2.2;
+const C01=v=>v<0?0:v>1?1:v;
+
+function makePipe(s){
+  const g=k=>s[k]||0;
+  const ev=Math.pow(2,g('Exposure')/50);
+  const bright=g('Brightness')/100*0.20;
+  const contrast=Math.max(0.05,1+g('Contrast')/100);
+  const gamma=Math.min(4,Math.max(0.3,s.Gamma===undefined?1:s.Gamma));
+  const sh=g('Shadows')/100, mid=g('Midtones')/100, hi=g('Highlights')/100;
+  const clar=g('Clarity')/100*0.5, dehaze=g('Dehaze')/100;
+  const dsat=dehaze>0?1+0.30*dehaze:1;
+  const sat=Math.min(3,Math.max(0,(1+g('Saturation')/100)*dsat));
+  const t=g('Temperature')/100, ti=g('Tint')/100;
+  const raw=[(1+0.25*t)*(1+g('Red')/100*0.5),
+             (1-0.25*ti)*(1+g('Green')/100*0.5),
+             (1-0.25*t)*(1+g('Blue')/100*0.5)];
+  const mx=Math.max(raw[0],raw[1],raw[2]);
+  const wb=raw.map(x=>x/mx);
+
+  function curve(c,x){
+    let v=C01(x);
+    if(Math.abs(ev-1)>1e-9) v=Math.pow(Math.pow(v,GM)*ev,1/GM);
+    v=C01(v*wb[c]);
+    const ws=(1-v)*(1-v), wh=v*v, wm=4*v*(1-v);
+    v=C01(v+0.25*(sh*ws+mid*wm+hi*wh));
+    if(clar) v=C01(v+clar*(v*v*(3-2*v)-v));
+    if(dehaze>0){const bp=0.12*dehaze; v=C01((v-bp)/(1-bp));}
+    else if(dehaze<0){const bp=0.12*-dehaze; v=bp+v*(1-bp);}
+    v=C01((v-0.5)*contrast+0.5+bright);
+    return Math.pow(v,1/gamma);
+  }
+  // tables 256 entrées, comme la rampe gamma envoyée à l'écran
+  const lut=[new Uint8Array(256),new Uint8Array(256),new Uint8Array(256)];
+  for(let c=0;c<3;c++){let prev=0;
+    for(let i=0;i<256;i++){let v=curve(c,i/255); if(v<prev)v=prev; prev=v; lut[c][i]=Math.round(v*255);}}
+  return {sat,lut};
+}
+
+function applyPipe(src,dst,pipe){
+  const a=src.data,b=dst.data,{sat,lut}=pipe;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,bl=a[i+2]/255;
+    const l=LUMA[0]*r+LUMA[1]*g+LUMA[2]*bl;
+    r=C01(l+sat*(r-l)); g=C01(l+sat*(g-l)); bl=C01(l+sat*(bl-l));
+    b[i]  =lut[0][Math.round(r*255)];
+    b[i+1]=lut[1][Math.round(g*255)];
+    b[i+2]=lut[2][Math.round(bl*255)];
+    b[i+3]=255;
+  }
+}
+
+const PRESETS={
+ "Jeu":      {Saturation:90,Contrast:12,Shadows:32,Gamma:1.08,Clarity:18,Highlights:-18},
+ "Média":    {Saturation:20,Contrast:7,Shadows:4,Highlights:-8,Clarity:8},
+ "Désaturé": {Saturation:-80,Contrast:6,Clarity:10,Highlights:-6},
+ "Froid":    {Temperature:-30,Exposure:10,Saturation:8,Highlights:-6},
+ "Chaud":    {Temperature:28,Exposure:7,Saturation:8,Highlights:-4},
+ "Mode nuit":{Temperature:48,Exposure:-14,Brightness:-8,Saturation:-12,Highlights:-18,Gamma:1.04}
+};
+
+
+/* ---------- scène de démonstration dessinée ---------- */
+function drawScene(ctx,w,h){
+  // ciel de jour
+  const sky=ctx.createLinearGradient(0,0,0,h*.62);
+  sky.addColorStop(0,"#3F74AE"); sky.addColorStop(.55,"#7FA9CE"); sky.addColorStop(1,"#C3D4DF");
+  ctx.fillStyle=sky; ctx.fillRect(0,0,w,h*.62);
+
+  // soleil voilé
+  const sun=ctx.createRadialGradient(w*.74,h*.20,0,w*.74,h*.20,h*.26);
+  sun.addColorStop(0,"rgba(255,246,214,.95)"); sun.addColorStop(1,"rgba(255,246,214,0)");
+  ctx.fillStyle=sun; ctx.beginPath(); ctx.arc(w*.74,h*.20,h*.26,0,7); ctx.fill();
+
+  // nuages
+  ctx.fillStyle="rgba(255,255,255,.26)";
+  const cloud=(x,y,r)=>{for(let i=0;i<5;i++){ctx.beginPath();
+    ctx.arc(x*w+i*r*.72,y*h-(i%2)*r*.28,r*(1-Math.abs(i-2)*.14),0,7);ctx.fill();}};
+  cloud(.07,.16,h*.035); cloud(.42,.11,h*.028);
+
+  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+    pts.forEach((p,i)=>i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h));ctx.closePath();ctx.fill();};
+
+  // montagnes lointaines, voilées par la distance
+  poly([[0,.58],[.14,.44],[.27,.55],[.41,.40],[.56,.54],[.72,.43],[.87,.53],[1,.47],[1,.66],[0,.66]],"#8FA6B8");
+  poly([[0,.62],[.17,.52],[.33,.61],[.49,.50],[.66,.60],[.83,.52],[1,.60],[1,.70],[0,.70]],"#6F8A9B");
+
+  // ligne d'arbres
+  poly([[0,.66],[1,.64],[1,.73],[0,.74]],"#3C5A46");
+  ctx.fillStyle="#2E4A38";
+  for(let i=0;i<26;i++){const x=(i/25)*w, b=h*(.665+.004*Math.sin(i*1.7)), t=h*.028+h*.012*Math.sin(i*2.3);
+    ctx.beginPath();ctx.moveTo(x-t*.5,b);ctx.lineTo(x,b-t*1.9);ctx.lineTo(x+t*.5,b);ctx.closePath();ctx.fill();}
+
+  // herbe au premier plan
+  const gr=ctx.createLinearGradient(0,h*.72,0,h);
+  gr.addColorStop(0,"#5C8A4A"); gr.addColorStop(.5,"#4C7A3E"); gr.addColorStop(1,"#3A6332");
+  ctx.fillStyle=gr; ctx.fillRect(0,h*.72,w,h*.28);
+
+  // sentier clair
+  ctx.fillStyle="#9C8C64";
+  ctx.beginPath(); ctx.moveTo(w*.40,h*.72); ctx.lineTo(w*.52,h*.72);
+  ctx.lineTo(w*.78,h); ctx.lineTo(w*.18,h); ctx.closePath(); ctx.fill();
+
+  // touffes d'herbe sombres, pour le détail dans les ombres
+  ctx.fillStyle="rgba(22,48,24,.55)";
+  for(let i=0;i<120;i++){const x=Math.random()*w, y=h*.73+Math.random()*h*.27, s=2+Math.random()*5;
+    ctx.fillRect(x,y,s*.5,s*2);}
+
+  // bande sombre en bas
+  const dk=ctx.createLinearGradient(0,h*.94,0,h);
+  dk.addColorStop(0,"rgba(8,16,10,0)"); dk.addColorStop(1,"rgba(8,16,10,.75)");
+  ctx.fillStyle=dk; ctx.fillRect(0,h*.94,w,h*.06);
+}
+
+const W=1200,H=675;
+const cB=document.getElementById('cBefore'), cA=document.getElementById('cAfter');
+let baseImage=null;
+
+function sizeCanvas(w,h){
+  [cB,cA].forEach(c=>{c.width=w;c.height=h;});
+  cA.style.width=cB.offsetWidth+'px';
+}
+function paintBase(){
+  const bx=cB.getContext('2d');
+  if(baseImage){ bx.drawImage(baseImage,0,0,cB.width,cB.height); }
+  else drawScene(bx,cB.width,cB.height);
+}
+let current="Jeu";
+function render(){
+  paintBase();
+  const bx=cB.getContext('2d'), ax=cA.getContext('2d');
+  const src=bx.getImageData(0,0,cB.width,cB.height);
+  const dst=ax.createImageData(cB.width,cB.height);
+  applyPipe(src,dst,makePipe(PRESETS[current]));
+  ax.putImageData(dst,0,0);
+  cA.style.width=cB.offsetWidth+'px';
+}
+
+/* ---------- préréglages ---------- */
+const chips=document.getElementById('chips');
+Object.keys(PRESETS).forEach(n=>{
+  const b=document.createElement('button');
+  b.className='chip'+(n===current?' on':''); b.textContent=n;
+  b.onclick=()=>{current=n;[...chips.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');render();};
+  chips.appendChild(b);
+});
+
+/* ---------- barre de comparaison ---------- */
+const cmp=document.getElementById('cmp'), after=document.getElementById('after'),
+      bar=document.getElementById('bar'), knob=document.getElementById('knob');
+let split=.5;
+function place(){
+  const x=split*100;
+  after.style.left=x+'%'; after.style.width=(100-x)+'%';
+  cA.style.left=-(split*cmp.clientWidth)+'px';
+  bar.style.left=x+'%'; knob.style.left=x+'%';
+}
+function setFrom(e){
+  const r=cmp.getBoundingClientRect();
+  const px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  split=Math.max(0,Math.min(1,px/r.width)); place();
+}
+let drag=false;
+cmp.addEventListener('pointerdown',e=>{drag=true;cmp.setPointerCapture(e.pointerId);setFrom(e);});
+cmp.addEventListener('pointermove',e=>{if(drag)setFrom(e);});
+cmp.addEventListener('pointerup',()=>drag=false);
+window.addEventListener('resize',()=>{cA.style.width=cB.offsetWidth+'px';place();});
+
+/* ---------- image de l'utilisateur ---------- */
+const drop=document.getElementById('drop'), file=document.getElementById('file'),
+      resetImg=document.getElementById('resetImg');
+function loadFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const img=new Image();
+  img.onload=()=>{
+    const w=Math.min(1400,img.naturalWidth);
+    const h=Math.round(w*img.naturalHeight/img.naturalWidth);
+    baseImage=img; sizeCanvas(w,h); render(); place();
+    resetImg.style.display='inline';
+  };
+  img.src=URL.createObjectURL(f);
+}
+['dragenter','dragover'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove('hot');}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+file.addEventListener('change',e=>loadFile(e.target.files[0]));
+document.getElementById('back').addEventListener('click',e=>{
+  e.preventDefault();
+  if(demo.complete&&demo.naturalWidth){baseImage=demo;sizeCanvas(demo.naturalWidth,demo.naturalHeight);}
+  else{baseImage=null;sizeCanvas(W,H);}
+  render(); place(); resetImg.style.display='none';
+});
+
+// image par défaut : la capture fournie
+const demo=new Image();
+demo.onload=()=>{ baseImage=demo; sizeCanvas(demo.naturalWidth,demo.naturalHeight); render(); place(); };
+demo.onerror=()=>{ sizeCanvas(W,H); render(); place(); };   // repli : scène dessinée
+demo.src='apercu.jpg';
+sizeCanvas(W,H); render(); place();
+</script>
+</body>
+</html>
