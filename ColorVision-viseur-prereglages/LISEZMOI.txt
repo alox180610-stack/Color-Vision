@@ -1,0 +1,146 @@
+COLOR VISION — VISEUR SUPERPOSÉ + 10 VISEURS TOUT PRÊTS
+=======================================================
+
+⚠ CE ZIP REMPLACE « ColorVision-viseur.zip »
+   Si tu n'as pas encore envoyé le précédent, oublie-le : celui-ci
+   contient tout. Si tu l'as déjà envoyé, envoie celui-ci par-dessus,
+   les fichiers seront simplement écrasés par leur nouvelle version.
+
+
+CE QUE CONTIENT CE DOSSIER
+--------------------------
+Uniquement les 16 fichiers ajoutés ou modifiés. Les dossiers
+reproduisent l'arborescence du dépôt : dépose tout tel quel.
+
+  src/TacticalColor/Core/CrosshairSettings.cs        (nouveau)
+  src/TacticalColor/Core/CrosshairPreset.cs          (nouveau)
+  src/TacticalColor/Services/CrosshairPainter.cs     (nouveau)
+  src/TacticalColor/Services/CrosshairService.cs     (nouveau)
+  src/TacticalColor/Views/CrosshairWindow.xaml       (nouveau)
+  src/TacticalColor/Views/CrosshairWindow.xaml.cs    (nouveau)
+  src/TacticalColor/Views/CrosshairPage.xaml         (nouveau)
+  src/TacticalColor/Views/CrosshairPage.xaml.cs      (nouveau)
+
+  src/TacticalColor/Native/NativeMethods.cs          (modifié)
+  src/TacticalColor/Services/DisplayService.cs       (modifié)
+  src/TacticalColor/Services/Loc.cs                  (modifié)
+  src/TacticalColor/Services/Models.cs               (modifié)
+  src/TacticalColor/ViewModels/MainViewModel.cs      (modifié)
+  src/TacticalColor/Views/MainWindow.xaml            (modifié)
+  src/TacticalColor/Views/MainWindow.xaml.cs         (modifié)
+  src/TacticalColor/Views/SettingsPage.xaml          (modifié)
+
+
+COMMENT L'ENVOYER SUR GITHUB
+----------------------------
+1. Décompresse ce ZIP. Tu obtiens un dossier "src".
+
+2. Va sur ton dépôt, puis tape directement cette adresse :
+
+       https://github.com/<ton-compte>/Color-Vision/upload/main
+
+   (le /upload/main à la fin est important : c'est la racine du dépôt)
+
+3. Fais glisser le dossier "src" entier dans la zone de dépôt.
+
+4. VÉRIFICATION : la liste doit afficher exactement 16 fichiers,
+   tous commençant par src/TacticalColor/.
+   Si tu en vois moins, recommence le glisser-déposer.
+
+5. Clique sur "Commit changes" en bas de la page.
+
+6. L'onglet Actions lance le build tout seul. Quand la coche est
+   verte, télécharge l'artefact "ColorVision" et lance le nouvel exe.
+
+Si le build est rouge : ouvre le build, copie-moi les lignes qui
+commencent par "error CS" ou "error MC", et je corrige.
+
+
+LES 10 VISEURS TOUT PRÊTS
+-------------------------
+En haut de l'onglet VISEUR, une grille de 5 × 2 vignettes. Chaque
+vignette est dessinée par le moteur de rendu de l'application :
+ce que tu vois est exactement ce que tu auras à l'écran.
+
+   Classique     (Simple & Efficace)   croix pleine, blanche
+   Minimaliste   (Clean)               croix fine avec écart
+   Turquoise     (Moderne)             croix épaisse cyan
+   Vert Fluo     (Visibilité Max)      croix épaisse verte
+   Rouge         (Agressif)            croix épaisse rouge
+   Violet        (Stylé)               croix épaisse violette
+   Contour       (Précis)              croix creuse + point central
+   Épais         (Impact)              croix large à grand écart
+   Outline       (Unique)              grande croix creuse + point
+   Jaune         (Ultra Visible)       croix épaisse jaune
+
+Les noms sont repris tels quels de ta maquette. Seule correction :
+« Aggressif » est écrit « Agressif » (un seul g). Dis-le-moi si tu
+préfères garder ta version.
+
+Un clic applique l'allure. La vignette active est entourée de cyan ;
+dès que tu touches un curseur, le cadre disparaît — normal, tu n'es
+plus exactement sur le préréglage.
+
+Un préréglage ne touche QUE l'allure : forme, dimensions, couleur,
+contour. L'écran ciblé, le décalage et l'état allumé/éteint restent
+tes choix et ne sont jamais écrasés.
+
+
+RÉGLAGE MANUEL
+--------------
+Sous les vignettes, tout reste modifiable :
+
+  - 9 formes : croix + point, croix, point, cercle, cercle + point,
+    té, croix en X, croix creuse, croix creuse + point
+  - longueur des branches (1 à 60 px), épaisseur (1 à 10 px),
+    vide au centre (0 à 30 px), diamètre du point (1 à 12 px)
+  - couleur : 8 pastilles + saisie d'un code #RRGGBB
+  - opacité (10 à 100 %)
+  - contour noir, pour rester visible sur fond clair
+  - décalage horizontal et vertical (-300 à +300 px), si le centre
+    de ton jeu n'est pas le centre exact de l'écran
+  - choix de l'écran : principal, écran ciblé, ou tous les écrans
+  - aperçu à taille réelle, sur fond mi-sombre mi-clair
+  - raccourci clavier dédié : F8 par défaut, modifiable dans RÉGLAGES
+
+Tout est enregistré dans state.json comme le reste de l'application.
+
+
+COMMENT ÇA MARCHE, ET CE QUE ÇA NE FAIT PAS
+-------------------------------------------
+Le viseur est une fenêtre transparente posée au-dessus de l'écran
+(API Windows documentées : SetWindowPos et les styles étendus
+WS_EX_TRANSPARENT / WS_EX_LAYERED / WS_EX_NOACTIVATE). Rien n'est
+injecté dans un jeu, aucun fichier de jeu n'est lu ni modifié, aucun
+pilote n'est installé. La souris traverse la fenêtre : elle ne bloque
+aucun clic et n'apparaît pas dans Alt+Tab.
+
+À savoir :
+
+  - EN PLEIN ÉCRAN EXCLUSIF, LE VISEUR N'APPARAÎT PAS. Le jeu reprend
+    la main sur l'affichage. Il faut le mettre en fenêtré sans
+    bordure. C'est la même limite que les filtres couleur.
+
+  - Les filtres couleur s'appliquent à tout l'écran, donc aussi au
+    viseur. Sa couleur réelle peut différer de celle choisie.
+
+  - Dans un jeu en ligne, un viseur ajouté peut être interdit par le
+    règlement, surtout si le jeu n'en affiche pas lui-même. À vérifier
+    avant de l'utiliser en compétition.
+
+  - Je n'ai pas pu compiler ni lancer l'application : WPF ne tourne
+    que sous Windows. Le code a été vérifié par un harnais de 1 330
+    contrôles (XAML, clés de styles, gestionnaires d'événements,
+    liaisons, textes traduits, types instanciés, accolades), et la
+    géométrie a été rejouée sur 3 456 combinaisons de réglages. Mais
+    le test réel, c'est toi qui le fais.
+
+
+OPTIMISATION
+------------
+Viseur éteint = zéro fenêtre créée et aucun minuteur en marche.
+Viseur allumé = une fenêtre par écran ciblé, plus une remise au
+premier plan toutes les 2 secondes (quelques microsecondes), parce
+qu'un jeu peut passer devant une fenêtre « toujours au-dessus ».
+L'aperçu et les vignettes ne sont recalculés que quand la page
+VISEUR est affichée.

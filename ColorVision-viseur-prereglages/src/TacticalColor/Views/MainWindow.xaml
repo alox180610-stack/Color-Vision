@@ -1,0 +1,119 @@
+<Window x:Class="TacticalColor.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TacticalColor.Views"
+        Title="Color Vision" Width="1300" Height="840" MinWidth="1120" MinHeight="720"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        WindowStyle="None" WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- Barre du haut : marque, onglets, état, écrans, marche/arrêt, boutons fenêtre -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Marque -->
+                <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" Fill="{StaticResource AccentBrush}">
+                        <Ellipse.Effect><DropShadowEffect Color="#22D3EE" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
+                    </Ellipse>
+                    <TextBlock Text="{Binding Loc.Brand}" FontSize="14" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Onglets -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
+                            HorizontalAlignment="Left" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabHome}" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabCrosshair}" Tag="Crosshair" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabLut}" Tag="Advanced" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.Profiles}" Tag="Profiles" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabDisplays}" Tag="Displays" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabSettings}" Tag="Settings" Checked="Nav_Checked"/>
+                </StackPanel>
+
+                <!-- Côté droit -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+
+                    <!-- État des filtres -->
+                    <Border Style="{StaticResource Chip}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FiltersEnabled}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock VerticalAlignment="Center" Margin="7,0,0,0" FontSize="11" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="INACTIF"/>
+                                        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FiltersEnabled}" Value="True">
+                                                <Setter Property="Text" Value="ACTIF"/>
+                                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Nombre d'écrans détectés -->
+                    <Border Style="{StaticResource Chip}" ToolTip="{Binding Loc.TipDisplayCount}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Monitors.Count}" Margin="7,0,0,0" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Marche / arrêt des filtres -->
+                    <Button Style="{StaticResource AccentIconButton}" Content="&#xE7E8;" Command="{Binding ToggleFiltersCommand}"
+                            ToolTip="{Binding Loc.TipTogglePower}"/>
+
+                    <!-- Boutons de fenêtre -->
+                    <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="10,0,0,0"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click" Content="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                    <Button Style="{StaticResource CaptionButton}" Click="Close_Click" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Contenu -->
+        <Grid x:Name="PageHost" Grid.Row="1">
+            <Grid.RenderTransform><TranslateTransform x:Name="PageShift"/></Grid.RenderTransform>
+            <local:ClassicPage x:Name="PageClassic"/>
+            <local:CrosshairPage x:Name="PageCrosshair" Visibility="Collapsed" Margin="20,14,20,0"/>
+            <local:AdvancedPage x:Name="PageAdvanced" Visibility="Collapsed" Margin="20,14,20,0"/>
+            <local:ProfilesPage x:Name="PageProfiles" Visibility="Collapsed" Margin="20,14,20,0"/>
+            <local:DisplaysPage x:Name="PageDisplays" Visibility="Collapsed" Margin="20,14,20,0"/>
+            <local:SettingsPage x:Name="PageSettings" Visibility="Collapsed" Margin="20,14,20,0"/>
+        </Grid>
+
+        <!-- Barre d'état -->
+        <Border Grid.Row="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,0,0">
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+        </Border>
+    </Grid>
+</Window>
