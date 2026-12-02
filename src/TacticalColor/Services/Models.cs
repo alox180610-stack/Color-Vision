@@ -15,6 +15,8 @@ namespace TacticalColor.Services
         public string Name { get; init; } = "";            // nom EDID (ex. MSI MAG 274CXF) ou nom Windows
         public string Adapter { get; init; } = "";         // carte graphique
         public bool IsPrimary { get; init; }
+        public int X { get; init; }            // position du coin haut-gauche sur le bureau
+        public int Y { get; init; }
         public int Width { get; init; }
         public int Height { get; init; }
         public int RefreshHz { get; init; }
@@ -89,6 +91,9 @@ namespace TacticalColor.Services
         public HotkeyBinding ToggleHotkey { get; set; } = HotkeyBinding.Make("F9");
         public HotkeyBinding NextProfileHotkey { get; set; } = HotkeyBinding.Make("F10");
         public HotkeyBinding OpenHotkey { get; set; } = HotkeyBinding.Make("F11");
+        public HotkeyBinding CrosshairHotkey { get; set; } = HotkeyBinding.Make("F8");
+        /// <summary>Viseur superposé (fenêtre transparente au-dessus de l'écran).</summary>
+        public CrosshairSettings Crosshair { get; set; } = new();
         public Dictionary<string, MonitorState> Monitors { get; set; } = new();
     }
 }

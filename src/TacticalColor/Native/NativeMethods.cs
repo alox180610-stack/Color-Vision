@@ -63,5 +63,24 @@ namespace TacticalColor.Native
         [DllImport("Magnification.dll", SetLastError = true)] public static extern bool MagInitialize();
         [DllImport("Magnification.dll", SetLastError = true)] public static extern bool MagUninitialize();
         [DllImport("Magnification.dll", SetLastError = true)] public static extern bool MagSetFullscreenColorEffect(ref MAGCOLOREFFECT pEffect);
+
+        // ---- Fenêtre superposée du viseur (styles étendus + positionnement en pixels écran) ----
+        public const int GWL_EXSTYLE = -20;
+        public const int WS_EX_TRANSPARENT = 0x20;     // la souris traverse la fenêtre
+        public const int WS_EX_LAYERED = 0x80000;
+        public const int WS_EX_NOACTIVATE = 0x8000000; // ne prend jamais le focus
+        public const int WS_EX_TOOLWINDOW = 0x80;      // absente d'Alt+Tab et de la barre des tâches
+        public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        public const uint SWP_NOACTIVATE = 0x0010;
+        public const uint SWP_SHOWWINDOW = 0x0040;
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
     }
 }

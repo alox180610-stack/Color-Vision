@@ -48,6 +48,8 @@ namespace TacticalColor.Services
                     Name = name,
                     Adapter = ad.DeviceString,
                     IsPrimary = (ad.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) != 0,
+                    X = dm.dmPositionX,
+                    Y = dm.dmPositionY,
                     Width = (int)dm.dmPelsWidth,
                     Height = (int)dm.dmPelsHeight,
                     RefreshHz = (int)dm.dmDisplayFrequency,

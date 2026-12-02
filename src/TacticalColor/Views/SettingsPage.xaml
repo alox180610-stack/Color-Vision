@@ -18,13 +18,15 @@
                     <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="{Binding Loc.NoteHotkeys}"/>
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                         <TextBlock Text="{Binding Loc.TrayToggle}" VerticalAlignment="Center" Margin="0,0,0,10"/>
                         <TextBox Grid.Column="1" Style="{StaticResource TcTextBox}" IsReadOnly="True" Tag="1" Margin="0,0,0,10" Text="{Binding ToggleHotkey.Display, Mode=OneWay}" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
                         <TextBlock Grid.Row="1" Text="{Binding Loc.HkNextProfile}" VerticalAlignment="Center" Margin="0,0,0,10"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource TcTextBox}" IsReadOnly="True" Tag="2" Margin="0,0,0,10" Text="{Binding NextProfileHotkey.Display, Mode=OneWay}" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
-                        <TextBlock Grid.Row="2" Text="{Binding Loc.HkOpen}" VerticalAlignment="Center"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource TcTextBox}" IsReadOnly="True" Tag="3" Text="{Binding OpenHotkey.Display, Mode=OneWay}" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
+                        <TextBlock Grid.Row="2" Text="{Binding Loc.HkOpen}" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource TcTextBox}" IsReadOnly="True" Tag="3" Margin="0,0,0,10" Text="{Binding OpenHotkey.Display, Mode=OneWay}" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
+                        <TextBlock Grid.Row="3" Text="{Binding Loc.ChHotkey}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource TcTextBox}" IsReadOnly="True" Tag="4" Text="{Binding CrosshairHotkey.Display, Mode=OneWay}" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
                     </Grid>
                 </StackPanel>
             </Border>

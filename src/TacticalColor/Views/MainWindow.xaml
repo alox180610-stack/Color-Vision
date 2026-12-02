@@ -38,6 +38,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
                             HorizontalAlignment="Left" WindowChrome.IsHitTestVisibleInChrome="True">
                     <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabHome}" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabCrosshair}" Tag="Crosshair" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabLut}" Tag="Advanced" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.Profiles}" Tag="Profiles" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabDisplays}" Tag="Displays" Checked="Nav_Checked"/>
@@ -103,6 +104,7 @@
         <Grid x:Name="PageHost" Grid.Row="1">
             <Grid.RenderTransform><TranslateTransform x:Name="PageShift"/></Grid.RenderTransform>
             <local:ClassicPage x:Name="PageClassic"/>
+            <local:CrosshairPage x:Name="PageCrosshair" Visibility="Collapsed" Margin="20,14,20,0"/>
             <local:AdvancedPage x:Name="PageAdvanced" Visibility="Collapsed" Margin="20,14,20,0"/>
             <local:ProfilesPage x:Name="PageProfiles" Visibility="Collapsed" Margin="20,14,20,0"/>
             <local:DisplaysPage x:Name="PageDisplays" Visibility="Collapsed" Margin="20,14,20,0"/>

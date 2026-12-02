@@ -1,0 +1,184 @@
+<UserControl x:Class="TacticalColor.Views.CrosshairPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:TacticalColor.Views">
+    <UserControl.Resources>
+        <!-- Afficher un bloc seulement si la forme choisie utilise ce réglage -->
+        <Style x:Key="OnlyIfGap" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Crosshair.UsesGap}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OnlyIfDot" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Crosshair.UsesDot}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OnlyIfOff" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Crosshair.Enabled}" Value="False">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="380"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== Colonne gauche : les réglages ===================== -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+            <StackPanel Margin="0,0,0,14" MaxWidth="620" HorizontalAlignment="Left">
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChTitle}" Style="{StaticResource SectionTitle}"/>
+                        <CheckBox Style="{StaticResource TcSwitch}" Content="{Binding Loc.ChEnable}"
+                                  IsChecked="{Binding Crosshair.Enabled, Mode=TwoWay}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"><Run Text="{Binding Loc.ChHotkey, Mode=OneWay}"/><Run Text=" : "/><Run Text="{Binding CrosshairHotkey.Display, Mode=OneWay}"/></TextBlock>
+                        <StackPanel Style="{StaticResource OnlyIfOff}">
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding Loc.NoteChOff}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChPresets}" Style="{StaticResource MicroTitle}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding Loc.ChPresetsHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <UniformGrid x:Name="PresetGrid" Columns="5"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChShape}" Style="{StaticResource MicroTitle}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChCrossDot}" IsChecked="{Binding Crosshair.ShapeCrossDot, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChCross}" IsChecked="{Binding Crosshair.ShapeCross, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChDot}" IsChecked="{Binding Crosshair.ShapeDot, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChCircle}" IsChecked="{Binding Crosshair.ShapeCircle, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChCircleDot}" IsChecked="{Binding Crosshair.ShapeCircleDot, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChT}" IsChecked="{Binding Crosshair.ShapeT, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChX}" IsChecked="{Binding Crosshair.ShapeX, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChHollow}" IsChecked="{Binding Crosshair.ShapeHollow, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChShape" Content="{Binding Loc.ChHollowDot}" IsChecked="{Binding Crosshair.ShapeHollowDot, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChGeometry}" Style="{StaticResource MicroTitle}" Margin="0,0,0,12"/>
+                        <local:LabeledSlider Header="{Binding Loc.ChSize}" Minimum="1" Maximum="60" DefaultValue="11" Step="1" Format="0"
+                                             Value="{Binding Crosshair.Size, Mode=TwoWay}"/>
+                        <local:LabeledSlider Header="{Binding Loc.ChThickness}" Minimum="1" Maximum="10" DefaultValue="2" Step="1" Format="0"
+                                             Value="{Binding Crosshair.Thickness, Mode=TwoWay}"/>
+                        <StackPanel Style="{StaticResource OnlyIfGap}">
+                            <local:LabeledSlider Header="{Binding Loc.ChGap}" Minimum="0" Maximum="30" DefaultValue="4" Step="1" Format="0"
+                                                 Value="{Binding Crosshair.Gap, Mode=TwoWay}"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource OnlyIfDot}">
+                            <local:LabeledSlider Header="{Binding Loc.ChDotSize}" Minimum="1" Maximum="12" DefaultValue="3" Step="1" Format="0"
+                                                 Value="{Binding Crosshair.DotSize, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChLook}" Style="{StaticResource MicroTitle}" Margin="0,0,0,12"/>
+                        <TextBlock Text="{Binding Loc.ChColour}" Margin="0,0,0,8"/>
+                        <WrapPanel x:Name="Swatches" Margin="0,0,0,10">
+                            <Border Tag="#22D3EE" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#22D3EE" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#FFFFFF" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#FFFFFF" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#000000" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#000000" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#FF3B30" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#FF3B30" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#34D399" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#34D399" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#FACC15" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#FACC15" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#F472B6" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#F472B6" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                            <Border Tag="#A855F7" Width="30" Height="30" CornerRadius="7" Margin="0,0,8,8" Background="#A855F7" Cursor="Hand" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ToolTip="{Binding Loc.ChTipSwatch}" MouseLeftButtonDown="Swatch_Click"/>
+                        </WrapPanel>
+                        <TextBox Style="{StaticResource TcTextBox}" Width="130" HorizontalAlignment="Left"
+                                 Text="{Binding Crosshair.Colour, Mode=TwoWay}" ToolTip="{Binding Loc.ChHexHint}"/>
+                        <local:LabeledSlider Header="{Binding Loc.ChOpacity}" Minimum="10" Maximum="100" DefaultValue="90" Step="1" Format="0 \%"
+                                             Value="{Binding Crosshair.Opacity, Mode=TwoWay}" Margin="0,14,0,0"/>
+                        <CheckBox Style="{StaticResource TcSwitch}" Content="{Binding Loc.ChOutline}"
+                                  IsChecked="{Binding Crosshair.Outline, Mode=TwoWay}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChPlacement}" Style="{StaticResource MicroTitle}" Margin="0,0,0,12"/>
+                        <local:LabeledSlider Header="{Binding Loc.ChOffsetX}" Minimum="-300" Maximum="300" DefaultValue="0" Step="1" Format="+0;-0;0"
+                                             Value="{Binding Crosshair.OffsetX, Mode=TwoWay}"/>
+                        <local:LabeledSlider Header="{Binding Loc.ChOffsetY}" Minimum="-300" Maximum="300" DefaultValue="0" Step="1" Format="+0;-0;0"
+                                             Value="{Binding Crosshair.OffsetY, Mode=TwoWay}"/>
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.ChCentre}" Command="{Binding CentreCrosshairCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.ChReset}" Command="{Binding ResetCrosshairCommand}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===================== Colonne droite : aperçu, écran, notes ===================== -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="20,8,0,0">
+            <StackPanel Margin="0,0,0,14">
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChPreview}" Style="{StaticResource MicroTitle}" Margin="0,0,0,10"/>
+                        <Border CornerRadius="10" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" ClipToBounds="True">
+                            <Grid Height="170">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Rectangle Fill="#0B1012"/>
+                                <Rectangle Grid.Column="1" Fill="#C8CFD4"/>
+                                <Canvas x:Name="PreviewHost" Grid.ColumnSpan="2" IsHitTestVisible="False" RenderTransformOrigin="0,0">
+                                    <Canvas.RenderTransform>
+                                        <ScaleTransform x:Name="PreviewScale" ScaleX="1" ScaleY="1"/>
+                                    </Canvas.RenderTransform>
+                                </Canvas>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChWhere}" Style="{StaticResource MicroTitle}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChWhere" Content="{Binding Loc.ChTargetPrimary}" IsChecked="{Binding Crosshair.TargetPrimary, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChWhere" Content="{Binding Loc.ChTargetSelected}" IsChecked="{Binding Crosshair.TargetSelected, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource SubTab}" GroupName="ChWhere" Content="{Binding Loc.ChTargetAll}" IsChecked="{Binding Crosshair.TargetAll, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc.ChNotes}" Style="{StaticResource MicroTitle}" Margin="0,0,0,10"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Loc.NoteChMethod}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Loc.NoteChFullscreen}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Loc.NoteChColour}"/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{Binding Loc.NoteChFair}"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

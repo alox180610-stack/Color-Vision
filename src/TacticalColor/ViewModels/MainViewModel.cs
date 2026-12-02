@@ -22,6 +22,7 @@ namespace TacticalColor.ViewModels
         readonly HashSet<MonitorInfo> _pending = new();
         readonly DispatcherTimer _applyTimer, _saveTimer, _reapplyTimer;
         HotkeyService? _hotkeys;
+        CrosshairService? _crosshair;
         Window? _window;
         bool _previewDirty;
         MonitorInfo? _selected;
@@ -55,6 +56,9 @@ namespace TacticalColor.ViewModels
             _reapplyTimer.Tick += (_, _) => _engine.Reassert();
             ConfigureReapply();
 
+            _state.Crosshair.Changed += OnCrosshairChanged;
+            BuildCrosshairPresets();
+
             BuildCommands();
             RefreshLutList();
             DetectMonitors();
@@ -70,6 +74,11 @@ namespace TacticalColor.ViewModels
         public HotkeyBinding ToggleHotkey => _state.ToggleHotkey;
         public HotkeyBinding NextProfileHotkey => _state.NextProfileHotkey;
         public HotkeyBinding OpenHotkey => _state.OpenHotkey;
+        public HotkeyBinding CrosshairHotkey => _state.CrosshairHotkey;
+        /// <summary>Réglages du viseur superposé, liés directement par la page Viseur.</summary>
+        public CrosshairSettings Crosshair => _state.Crosshair;
+        /// <summary>Viseurs tout prêts, reconstruits quand la langue change.</summary>
+        public ObservableCollection<CrosshairPreset> CrosshairPresets { get; } = new();
 
         public MonitorInfo? SelectedMonitor
         {
@@ -79,6 +88,7 @@ namespace TacticalColor.ViewModels
                 if (!Set(ref _selected, value)) return;
                 Raise(nameof(Current)); Raise(nameof(SelectedLut)); Raise(nameof(LutInfo)); Raise(nameof(SelectedMonitorTitle));
                 UpdatePreview();
+                if (Crosshair.Target == CrosshairTarget.Selected) _crosshair?.Refresh();
                 if (value != null) { _state.SelectedMonitorKey = value.Key; ScheduleSave(); }
             }
         }
@@ -137,6 +147,7 @@ namespace TacticalColor.ViewModels
                 if (_state.Language == v) return;
                 _state.Language = v;
                 Services.Loc.I.Lang = v;
+                BuildCrosshairPresets();   // les noms des préréglages suivent la langue
                 Raise(); Raise(nameof(IsFrench)); Raise(nameof(IsEnglish)); Raise(nameof(Loc));
                 ScheduleSave();
             }
@@ -202,10 +213,18 @@ namespace TacticalColor.ViewModels
         public ICommand ResetTonesCommand { get; private set; } = null!;
         public ICommand LoadPreviewImageCommand { get; private set; } = null!;
         public ICommand UseTestPatternCommand { get; private set; } = null!;
+        public ICommand ToggleCrosshairCommand { get; private set; } = null!;
+        public ICommand ResetCrosshairCommand { get; private set; } = null!;
+        public ICommand CentreCrosshairCommand { get; private set; } = null!;
+        public ICommand ApplyCrosshairPresetCommand { get; private set; } = null!;
 
         void BuildCommands()
         {
             ToggleFiltersCommand = new RelayCommand(() => FiltersEnabled = !FiltersEnabled);
+            ToggleCrosshairCommand = new RelayCommand(ToggleCrosshair);
+            ResetCrosshairCommand = new RelayCommand(() => { Crosshair.Reset(); StatusText = T.StCrosshairReset; });
+            ApplyCrosshairPresetCommand = new RelayCommand(p => ApplyCrosshairPreset(p as CrosshairPreset));
+            CentreCrosshairCommand = new RelayCommand(() => { Crosshair.OffsetX = 0; Crosshair.OffsetY = 0; StatusText = T.StCrosshairCentred; });
             ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = T.StDisplayReset; });
             ResetBasicCommand = new RelayCommand(() =>
             {
@@ -312,6 +331,69 @@ namespace TacticalColor.ViewModels
             }, () => !string.IsNullOrEmpty(Current.LutFile));
         }
 
+        // ------------------------------------------------------------ viseur superposé
+        /// <summary>Écrans sur lesquels le viseur doit apparaître, selon le réglage choisi.</summary>
+        List<ScreenRect> CrosshairTargets()
+        {
+            var chosen = new List<MonitorInfo>();
+            if (Monitors.Count > 0)
+            {
+                if (Crosshair.Target == CrosshairTarget.All) chosen.AddRange(Monitors);
+                else if (Crosshair.Target == CrosshairTarget.Selected)
+                    chosen.Add(_selected ?? Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors[0]);
+                else
+                    chosen.Add(Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors[0]);
+            }
+            var list = new List<ScreenRect>();
+            foreach (var m in chosen)
+                if (m.Width > 0 && m.Height > 0) list.Add(new ScreenRect(m.X, m.Y, m.Width, m.Height));
+            return list;
+        }
+
+        /// <summary>Les dix viseurs tout prêts proposés dans la page Viseur.</summary>
+        void BuildCrosshairPresets()
+        {
+            CrosshairPresets.Clear();
+            void Add(string name, string sub, CrosshairShape shape, double size, double th,
+                     double gap, string colour, bool outline, double dot = 3)
+                => CrosshairPresets.Add(new CrosshairPreset
+                {
+                    Name = name, Subtitle = sub, Shape = shape, Size = size, Thickness = th,
+                    Gap = gap, DotSize = dot, Colour = colour, Outline = outline
+                });
+
+            Add(T.PreClassic,     T.PreClassicSub,     CrosshairShape.Cross,    12, 3, 0, "#FFFFFF", false);
+            Add(T.PreMinimal,     T.PreMinimalSub,     CrosshairShape.Cross,     9, 2, 4, "#FFFFFF", false);
+            Add(T.PreTurquoise,   T.PreTurquoiseSub,   CrosshairShape.Cross,    11, 4, 3, "#22D3EE", false);
+            Add(T.PreGreen,       T.PreGreenSub,       CrosshairShape.Cross,    11, 4, 3, "#2EE62E", false);
+            Add(T.PreRed,         T.PreRedSub,         CrosshairShape.Cross,    11, 4, 3, "#FF2D20", false);
+            Add(T.PrePurple,      T.PrePurpleSub,      CrosshairShape.Cross,    11, 4, 4, "#C026D3", false);
+            Add(T.PreOutlined,    T.PreOutlinedSub,    CrosshairShape.HollowDot, 10, 7, 0, "#FFFFFF", true, 3);
+            Add(T.PreThick,       T.PreThickSub,       CrosshairShape.Cross,    10, 5, 5, "#FFFFFF", false);
+            Add(T.PreBigOutline,  T.PreBigOutlineSub,  CrosshairShape.HollowDot, 16, 9, 0, "#FFFFFF", true, 4);
+            Add(T.PreYellow,      T.PreYellowSub,      CrosshairShape.Cross,    11, 4, 3, "#F5E70B", false);
+        }
+
+        void ApplyCrosshairPreset(CrosshairPreset? p)
+        {
+            if (p == null) return;
+            p.ApplyTo(Crosshair);
+            StatusText = T.StCrosshairPreset(p.Name);
+        }
+
+        void ToggleCrosshair()
+        {
+            Crosshair.Enabled = !Crosshair.Enabled;
+            StatusText = Crosshair.Enabled ? T.StCrosshairOn : T.StCrosshairOff;
+        }
+
+        /// <summary>Un réglage du viseur a bougé : on remet les fenêtres en accord et on enregistre.</summary>
+        void OnCrosshairChanged()
+        {
+            _crosshair?.Refresh();
+            ScheduleSave();
+        }
+
         // ------------------------------------------------------------ écrans
         void DetectMonitors()
         {
@@ -330,6 +412,7 @@ namespace TacticalColor.ViewModels
                 ?? Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors.FirstOrDefault();
             _engine.ApplyAll();
             UpdatePreview();
+            _crosshair?.Refresh();   // résolution ou disposition des écrans modifiée
             StatusText = T.StDisplaysDetected(Monitors.Count);
         }
 
@@ -513,6 +596,9 @@ namespace TacticalColor.ViewModels
             w.StateChanged += (_, _) => OnUiVisibilityChanged();
             _hotkeys = new HotkeyService(w);
             RegisterHotkeys();
+
+            _crosshair = new CrosshairService(_state.Crosshair, CrosshairTargets);
+            _crosshair.Refresh();
         }
 
         /// <summary>Vrai seulement quand la fenêtre est réellement affichée à l'écran.</summary>
@@ -531,13 +617,17 @@ namespace TacticalColor.ViewModels
             if (!_hotkeys.Register(1, _state.ToggleHotkey, () => FiltersEnabled = !FiltersEnabled)) failed.Add(T.HkToggleShort);
             if (!_hotkeys.Register(2, _state.NextProfileHotkey, CycleProfile)) failed.Add(T.HkNextShort);
             if (!_hotkeys.Register(3, _state.OpenHotkey, () => OpenRequested?.Invoke())) failed.Add(T.HkOpenShort);
+            if (!_hotkeys.Register(4, _state.CrosshairHotkey, ToggleCrosshair)) failed.Add(T.ChHotkeyShort);
             if (failed.Count > 0) StatusText = T.HkUnavailable + string.Join(", ", failed);
         }
 
-        /// <summary>which : 1 = activer/désactiver, 2 = profil suivant, 3 = ouvrir.</summary>
+        /// <summary>which : 1 = activer/désactiver, 2 = profil suivant, 3 = ouvrir, 4 = viseur.</summary>
         public void SetHotkey(int which, HotkeyBinding b)
         {
-            var target = which == 1 ? _state.ToggleHotkey : which == 2 ? _state.NextProfileHotkey : _state.OpenHotkey;
+            var target = which == 1 ? _state.ToggleHotkey
+                       : which == 2 ? _state.NextProfileHotkey
+                       : which == 4 ? _state.CrosshairHotkey
+                       : _state.OpenHotkey;
             target.Ctrl = b.Ctrl; target.Alt = b.Alt; target.Shift = b.Shift; target.Win = b.Win; target.Key = b.Key;
             RegisterHotkeys(); ScheduleSave();
             if (!StatusText.StartsWith(T.HkUnavailablePrefix)) StatusText = T.HkSaved + target.Display;
@@ -558,6 +648,8 @@ namespace TacticalColor.ViewModels
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             _applyTimer.Stop(); _reapplyTimer.Stop(); _saveTimer.Stop();
             SaveAll();
+            _state.Crosshair.Changed -= OnCrosshairChanged;
+            _crosshair?.Dispose();   // ferme les fenêtres de viseur
             _hotkeys?.Dispose();
             _engine.Dispose(); // restaure les rampes d'origine et la saturation neutre
         }
