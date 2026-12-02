@@ -7,7 +7,7 @@ namespace TacticalColor.Services
     /// <summary>Un écran détecté + ses réglages indépendants.</summary>
     public sealed class MonitorInfo : ObservableObject
     {
-        string _status = "Non appliqué";
+        string _status = Loc.I.StatusNotApplied;
         bool _enabled = true;
 
         public string DeviceName { get; init; } = "";      // \\.\DISPLAY1
@@ -15,6 +15,8 @@ namespace TacticalColor.Services
         public string Name { get; init; } = "";            // nom EDID (ex. MSI MAG 274CXF) ou nom Windows
         public string Adapter { get; init; } = "";         // carte graphique
         public bool IsPrimary { get; init; }
+        public int X { get; init; }            // position du coin haut-gauche sur le bureau
+        public int Y { get; init; }
         public int Width { get; init; }
         public int Height { get; init; }
         public int RefreshHz { get; init; }
@@ -25,7 +27,7 @@ namespace TacticalColor.Services
         public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
         public string Status { get => _status; set => Set(ref _status, value); }
 
-        public string Title => (IsPrimary ? "Principal · " : "") + Name;
+        public string Title => (IsPrimary ? Loc.I.PrimaryPrefix : "") + Name;
         public string Details => $"{Width}×{Height} · {RefreshHz} Hz · {DeviceName}";
     }
 
@@ -55,9 +57,9 @@ namespace TacticalColor.Services
         {
             get
             {
-                if (Key == "None") return "Non défini";
+                if (Key == "None") return Loc.I.HkNone;
                 var l = new List<string>();
-                if (Ctrl) l.Add("Ctrl"); if (Alt) l.Add("Alt"); if (Shift) l.Add("Maj"); if (Win) l.Add("Win");
+                if (Ctrl) l.Add("Ctrl"); if (Alt) l.Add("Alt"); if (Shift) l.Add(Loc.I.KeyShift); if (Win) l.Add("Win");
                 l.Add(Key);
                 return string.Join(" + ", l);
             }
@@ -80,6 +82,8 @@ namespace TacticalColor.Services
         public int ReapplySeconds { get; set; } = 3;
         /// <summary>Petit son joué quand l'application s'ouvre.</summary>
         public bool StartupSound { get; set; } = true;
+        /// <summary>« fr », « en », ou null tant que l'utilisateur n'a pas choisi.</summary>
+        public string? Language { get; set; }
         /// <summary>Version des profils d'usine déjà installés (sert à remplacer les anciens une seule fois).</summary>
         public int ProfilesVersion { get; set; }
         public string? SelectedMonitorKey { get; set; }
@@ -87,6 +91,9 @@ namespace TacticalColor.Services
         public HotkeyBinding ToggleHotkey { get; set; } = HotkeyBinding.Make("F9");
         public HotkeyBinding NextProfileHotkey { get; set; } = HotkeyBinding.Make("F10");
         public HotkeyBinding OpenHotkey { get; set; } = HotkeyBinding.Make("F11");
+        public HotkeyBinding CrosshairHotkey { get; set; } = HotkeyBinding.Make("F8");
+        /// <summary>Viseur superposé (fenêtre transparente au-dessus de l'écran).</summary>
+        public CrosshairSettings Crosshair { get; set; } = new();
         public Dictionary<string, MonitorState> Monitors { get; set; } = new();
     }
 }

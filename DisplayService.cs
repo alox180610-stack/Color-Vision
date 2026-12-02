@@ -48,6 +48,8 @@ namespace TacticalColor.Services
                     Name = name,
                     Adapter = ad.DeviceString,
                     IsPrimary = (ad.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) != 0,
+                    X = dm.dmPositionX,
+                    Y = dm.dmPositionY,
                     Width = (int)dm.dmPelsWidth,
                     Height = (int)dm.dmPelsHeight,
                     RefreshHz = (int)dm.dmDisplayFrequency,
@@ -77,7 +79,7 @@ namespace TacticalColor.Services
         public (bool ok, double strength, string message) ApplyRamp(string deviceName, ushort[] ramp)
         {
             IntPtr dc = CreateDC("DISPLAY", deviceName, null, IntPtr.Zero);
-            if (dc == IntPtr.Zero) return (false, 0, "Impossible d'ouvrir l'écran (contexte GDI).");
+            if (dc == IntPtr.Zero) return (false, 0, Loc.I.ErrGdi);
             try
             {
                 var id = ColorPipeline.IdentityRamp();
@@ -87,10 +89,10 @@ namespace TacticalColor.Services
                     var r = new ushort[768];
                     for (int i = 0; i < 768; i++) r[i] = (ushort)Math.Round(id[i] + (ramp[i] - id[i]) * t);
                     if (SetDeviceGammaRamp(dc, r))
-                        return (true, t, t >= 0.999 ? "Appliqué" : $"Appliqué à {t * 100:F0} % (limite Windows/pilote)");
+                        return (true, t, t >= 0.999 ? Loc.I.StApplied : Loc.I.StAppliedPartial(t * 100));
                     t *= 0.85;
                 }
-                return (false, 0, "Windows ou le pilote a refusé la rampe gamma.");
+                return (false, 0, Loc.I.ErrRampRefused);
             }
             finally { DeleteDC(dc); }
         }

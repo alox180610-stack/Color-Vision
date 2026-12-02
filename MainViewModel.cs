@@ -22,14 +22,22 @@ namespace TacticalColor.ViewModels
         readonly HashSet<MonitorInfo> _pending = new();
         readonly DispatcherTimer _applyTimer, _saveTimer, _reapplyTimer;
         HotkeyService? _hotkeys;
+        CrosshairService? _crosshair;
+        Window? _window;
+        bool _previewDirty;
         MonitorInfo? _selected;
         Profile? _selectedProfile;
-        string _status = "Prêt", _profileName = "";
+        string _status = Services.Loc.I.Ready, _profileName = "";
         bool _showIdeal, _refreshingLuts;
         BitmapSource? _before, _after;
         PreviewRenderer.SourceImage? _previewSource;
 
         public event Action? OpenRequested;
+
+        /// <summary>Raccourci interne vers les textes traduits.</summary>
+        static Services.Loc T => Services.Loc.I;
+        /// <summary>Exposé aux écrans : {Binding Loc.MaClé}.</summary>
+        public Services.Loc Loc => Services.Loc.I;
 
         public MainViewModel(bool uncleanLastExit)
         {
@@ -48,6 +56,9 @@ namespace TacticalColor.ViewModels
             _reapplyTimer.Tick += (_, _) => _engine.Reassert();
             ConfigureReapply();
 
+            _state.Crosshair.Changed += OnCrosshairChanged;
+            BuildCrosshairPresets();
+
             BuildCommands();
             RefreshLutList();
             DetectMonitors();
@@ -63,6 +74,11 @@ namespace TacticalColor.ViewModels
         public HotkeyBinding ToggleHotkey => _state.ToggleHotkey;
         public HotkeyBinding NextProfileHotkey => _state.NextProfileHotkey;
         public HotkeyBinding OpenHotkey => _state.OpenHotkey;
+        public HotkeyBinding CrosshairHotkey => _state.CrosshairHotkey;
+        /// <summary>Réglages du viseur superposé, liés directement par la page Viseur.</summary>
+        public CrosshairSettings Crosshair => _state.Crosshair;
+        /// <summary>Viseurs tout prêts, reconstruits quand la langue change.</summary>
+        public ObservableCollection<CrosshairPreset> CrosshairPresets { get; } = new();
 
         public MonitorInfo? SelectedMonitor
         {
@@ -72,13 +88,14 @@ namespace TacticalColor.ViewModels
                 if (!Set(ref _selected, value)) return;
                 Raise(nameof(Current)); Raise(nameof(SelectedLut)); Raise(nameof(LutInfo)); Raise(nameof(SelectedMonitorTitle));
                 UpdatePreview();
+                if (Crosshair.Target == CrosshairTarget.Selected) _crosshair?.Refresh();
                 if (value != null) { _state.SelectedMonitorKey = value.Key; ScheduleSave(); }
             }
         }
 
         /// <summary>Réglages de l'écran sélectionné (jamais null pour que les liaisons restent valides).</summary>
         public ColorSettings Current => _selected?.Settings ?? _fallback;
-        public string SelectedMonitorTitle => _selected == null ? "Aucun écran" : _selected.Title;
+        public string SelectedMonitorTitle => _selected == null ? T.NoDisplay : _selected.Title;
 
         public Profile? SelectedProfile
         {
@@ -101,8 +118,8 @@ namespace TacticalColor.ViewModels
 
         /// <summary>Phrase affichée sous l'aperçu : elle dit toujours d'où vient l'image.</summary>
         public string PreviewSourceNote => _previewSource == null
-            ? "Mire de test intégrée, calculée par l'application. Ce n'est pas une capture en direct de votre écran ni d'un jeu."
-            : $"Votre image : {_previewSource.FileName}. Les mêmes calculs qu'à l'écran lui sont appliqués ; ce n'est pas une capture en direct.";
+            ? T.PreviewNotePattern
+            : T.PreviewNoteImage(_previewSource.FileName);
 
         public bool FiltersEnabled
         {
@@ -113,11 +130,31 @@ namespace TacticalColor.ViewModels
                 _engine.FiltersEnabled = value;
                 _state.FiltersEnabled = value;
                 _engine.ApplyAll();
+                ConfigureReapply();
                 Raise(); UpdatePreview();
-                StatusText = value ? "Filtres activés" : "Filtres désactivés";
+                StatusText = value ? T.FiltersEnabled : T.FiltersDisabled;
                 ScheduleSave();
             }
         }
+
+        /// <summary>« fr » ou « en ». Demandée une seule fois, au premier lancement.</summary>
+        public string Language
+        {
+            get => _state.Language == "en" ? "en" : "fr";
+            set
+            {
+                var v = value == "en" ? "en" : "fr";
+                if (_state.Language == v) return;
+                _state.Language = v;
+                Services.Loc.I.Lang = v;
+                BuildCrosshairPresets();   // les noms des préréglages suivent la langue
+                Raise(); Raise(nameof(IsFrench)); Raise(nameof(IsEnglish)); Raise(nameof(Loc));
+                ScheduleSave();
+            }
+        }
+
+        public bool IsFrench { get => Language == "fr"; set { if (value) Language = "fr"; } }
+        public bool IsEnglish { get => Language == "en"; set { if (value) Language = "en"; } }
 
         public bool MinimizeToTray
         {
@@ -142,12 +179,10 @@ namespace TacticalColor.ViewModels
             get
             {
                 var f = Current.LutFile;
-                if (string.IsNullOrEmpty(f)) return "Aucune LUT sélectionnée.";
+                if (string.IsNullOrEmpty(f)) return T.NoLutSelected;
                 var l = _engine.Luts.Get(f);
-                if (l == null) return $"{f} : fichier absent ou illisible.";
-                return l.Is3D
-                    ? $"{f} · 3D {l.Size}³ · appliquée à l'écran par projection sur l'axe gris. Les interactions entre couleurs de la LUT ne sont pas rendues ; l'aperçu « idéal » et l'export les conservent."
-                    : $"{f} · 1D {l.Size} points · appliquée fidèlement canal par canal.";
+                if (l == null) return T.LutMissing(f);
+                return l.Is3D ? T.LutInfo3d(f, l.Size) : T.LutInfo1d(f, l.Size);
             }
         }
 
@@ -178,25 +213,33 @@ namespace TacticalColor.ViewModels
         public ICommand ResetTonesCommand { get; private set; } = null!;
         public ICommand LoadPreviewImageCommand { get; private set; } = null!;
         public ICommand UseTestPatternCommand { get; private set; } = null!;
+        public ICommand ToggleCrosshairCommand { get; private set; } = null!;
+        public ICommand ResetCrosshairCommand { get; private set; } = null!;
+        public ICommand CentreCrosshairCommand { get; private set; } = null!;
+        public ICommand ApplyCrosshairPresetCommand { get; private set; } = null!;
 
         void BuildCommands()
         {
             ToggleFiltersCommand = new RelayCommand(() => FiltersEnabled = !FiltersEnabled);
-            ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = "Réglages de l'écran remis à zéro"; });
+            ToggleCrosshairCommand = new RelayCommand(ToggleCrosshair);
+            ResetCrosshairCommand = new RelayCommand(() => { Crosshair.Reset(); StatusText = T.StCrosshairReset; });
+            ApplyCrosshairPresetCommand = new RelayCommand(p => ApplyCrosshairPreset(p as CrosshairPreset));
+            CentreCrosshairCommand = new RelayCommand(() => { Crosshair.OffsetX = 0; Crosshair.OffsetY = 0; StatusText = T.StCrosshairCentred; });
+            ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = T.StDisplayReset; });
             ResetBasicCommand = new RelayCommand(() =>
             {
                 Current.Brightness = 0; Current.Contrast = 0; Current.Gamma = 1; Current.Exposure = 0; Current.Saturation = 0;
-                StatusText = "Section Basique remise à zéro";
+                StatusText = T.StBasicReset;
             });
             ResetColorCommand = new RelayCommand(() =>
             {
                 Current.Temperature = 0; Current.Tint = 0; Current.Red = 0; Current.Green = 0; Current.Blue = 0;
-                StatusText = "Section Couleur remise à zéro";
+                StatusText = T.StColourReset;
             });
             ResetTonesCommand = new RelayCommand(() =>
             {
                 Current.Shadows = 0; Current.Highlights = 0; Current.Clarity = 0; Current.Dehaze = 0;
-                StatusText = "Section Tons remise à zéro";
+                StatusText = T.StTonesReset;
             });
             LoadPreviewImageCommand = new RelayCommand(LoadPreviewImage);
             UseTestPatternCommand = new RelayCommand(() =>
@@ -205,48 +248,48 @@ namespace TacticalColor.ViewModels
                 _previewSource = null;
                 BeforeImage = null; UpdatePreview();
                 Raise(nameof(PreviewSourceNote));
-                StatusText = "Aperçu : retour à la mire de test intégrée";
+                StatusText = T.StBackToPattern;
             }, () => _previewSource != null);
             ResetGradeCommand = new RelayCommand(() =>
             {
                 Current.Lift.Reset(); Current.GradeGamma.Reset(); Current.Gain.Reset(); Current.Midtones = 0;
-                StatusText = "Lift / Gamma / Gain remis à zéro";
+                StatusText = T.StGradeReset;
             });
             RestoreOriginalCommand = new RelayCommand(() =>
             {
                 FiltersEnabled = false; _engine.RestoreOriginal(); UpdatePreview();
-                StatusText = "Rampes d'origine restaurées, saturation neutralisée, filtres désactivés";
+                StatusText = T.StRestoredOriginal;
             });
             ResetLinearCommand = new RelayCommand(() =>
             {
                 FiltersEnabled = false; _engine.ResetLinear(); UpdatePreview();
-                StatusText = "Rampes linéaires Windows rétablies (si vous utilisez un calibrage ICC, relancez son chargeur)";
+                StatusText = T.StRestoredLinear;
             });
             CopyToAllCommand = new RelayCommand(() =>
             {
                 foreach (var m in Monitors) if (m != _selected) m.Settings.CopyFrom(Current);
-                StatusText = "Réglages copiés vers tous les écrans";
+                StatusText = T.StCopiedToAll;
             }, () => _selected != null && Monitors.Count > 1);
             RefreshMonitorsCommand = new RelayCommand(DetectMonitors);
 
             SaveProfileCommand = new RelayCommand(() =>
             {
-                var name = string.IsNullOrWhiteSpace(ProfileName) ? $"Profil {Profiles.Count + 1}" : ProfileName.Trim();
-                var p = new Profile { Name = name, Description = $"Créé le {DateTime.Now:dd/MM/yyyy HH:mm}", Settings = Current.Clone() };
+                var name = string.IsNullOrWhiteSpace(ProfileName) ? T.ProfileDefaultName(Profiles.Count + 1) : ProfileName.Trim();
+                var p = new Profile { Name = name, Description = T.ProfileCreatedOn(DateTime.Now.ToString("dd/MM/yyyy HH:mm")), Settings = Current.Clone() };
                 Profiles.Add(p); SelectedProfile = p; PersistProfiles();
-                StatusText = $"Profil « {name} » créé à partir de l'écran actuel";
+                StatusText = T.StProfileCreated(name);
             });
             UpdateProfileCommand = new RelayCommand(() =>
             {
                 if (SelectedProfile == null) return;
                 SelectedProfile.Settings = Current.Clone(); PersistProfiles();
-                StatusText = $"Profil « {SelectedProfile.Name} » mis à jour avec les réglages actuels";
+                StatusText = T.StProfileUpdated(SelectedProfile.Name);
             }, () => SelectedProfile != null);
             RenameProfileCommand = new RelayCommand(() =>
             {
                 if (SelectedProfile == null || string.IsNullOrWhiteSpace(ProfileName)) return;
                 SelectedProfile.Name = ProfileName.Trim(); PersistProfiles();
-                StatusText = "Profil renommé";
+                StatusText = T.StProfileRenamed;
             }, () => SelectedProfile != null);
             ApplyProfileCommand = new RelayCommand(() => { if (SelectedProfile != null) ApplyProfile(SelectedProfile); }, () => SelectedProfile != null);
             ApplyProfileToAllCommand = new RelayCommand(() =>
@@ -254,16 +297,16 @@ namespace TacticalColor.ViewModels
                 if (SelectedProfile == null) return;
                 foreach (var m in Monitors) m.Settings.CopyFrom(SelectedProfile.Settings);
                 _state.ActiveProfileId = SelectedProfile.Id; ScheduleSave();
-                StatusText = $"Profil « {SelectedProfile.Name} » appliqué à tous les écrans";
+                StatusText = T.StProfileAppliedAll(SelectedProfile.Name);
             }, () => SelectedProfile != null);
             DeleteProfileCommand = new RelayCommand(() =>
             {
                 if (SelectedProfile == null) return;
-                if (MessageBox.Show($"Supprimer le profil « {SelectedProfile.Name} » ?", "Tactical Color", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show(T.AskDeleteProfile(SelectedProfile.Name), T.DlgTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 var idx = Profiles.IndexOf(SelectedProfile);
                 Profiles.Remove(SelectedProfile);
                 SelectedProfile = Profiles.Count > 0 ? Profiles[Math.Min(idx, Profiles.Count - 1)] : null;
-                PersistProfiles(); StatusText = "Profil supprimé";
+                PersistProfiles(); StatusText = T.StProfileDeleted;
             }, () => SelectedProfile != null);
             ImportProfileCommand = new RelayCommand(ImportProfile);
             ExportProfileCommand = new RelayCommand(ExportProfile, () => SelectedProfile != null);
@@ -272,20 +315,83 @@ namespace TacticalColor.ViewModels
                 int added = 0;
                 foreach (var f in StorageService.FactoryProfiles())
                     if (!Profiles.Any(p => p.Name.Equals(f.Name, StringComparison.OrdinalIgnoreCase))) { Profiles.Add(f); added++; }
-                PersistProfiles(); StatusText = added == 0 ? "Les profils d'usine sont déjà présents" : $"{added} profil(s) d'usine restauré(s)";
+                PersistProfiles(); StatusText = added == 0 ? T.StFactoryAlready : T.StFactoryRestored(added);
             });
 
             ImportLutCommand = new RelayCommand(ImportLut);
             ExportBakedLutCommand = new RelayCommand(ExportBakedLut);
             ExportSelectedLutCommand = new RelayCommand(ExportSelectedLut, () => !string.IsNullOrEmpty(Current.LutFile));
-            ClearLutCommand = new RelayCommand(() => { Current.LutFile = null; StatusText = "LUT retirée de cet écran"; }, () => !string.IsNullOrEmpty(Current.LutFile));
+            ClearLutCommand = new RelayCommand(() => { Current.LutFile = null; StatusText = T.StLutRemoved; }, () => !string.IsNullOrEmpty(Current.LutFile));
             DeleteLutCommand = new RelayCommand(() =>
             {
                 var f = Current.LutFile; if (string.IsNullOrEmpty(f)) return;
-                if (MessageBox.Show($"Supprimer « {f} » de la bibliothèque ?", "Tactical Color", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show(T.AskDeleteLut(f), T.DlgTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 foreach (var m in Monitors) if (m.Settings.LutFile == f) m.Settings.LutFile = null;
-                _engine.Luts.Delete(f); RefreshLutList(); StatusText = "LUT supprimée";
+                _engine.Luts.Delete(f); RefreshLutList(); StatusText = T.StLutDeleted;
             }, () => !string.IsNullOrEmpty(Current.LutFile));
+        }
+
+        // ------------------------------------------------------------ viseur superposé
+        /// <summary>Écrans sur lesquels le viseur doit apparaître, selon le réglage choisi.</summary>
+        List<ScreenRect> CrosshairTargets()
+        {
+            var chosen = new List<MonitorInfo>();
+            if (Monitors.Count > 0)
+            {
+                if (Crosshair.Target == CrosshairTarget.All) chosen.AddRange(Monitors);
+                else if (Crosshair.Target == CrosshairTarget.Selected)
+                    chosen.Add(_selected ?? Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors[0]);
+                else
+                    chosen.Add(Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors[0]);
+            }
+            var list = new List<ScreenRect>();
+            foreach (var m in chosen)
+                if (m.Width > 0 && m.Height > 0) list.Add(new ScreenRect(m.X, m.Y, m.Width, m.Height));
+            return list;
+        }
+
+        /// <summary>Les dix viseurs tout prêts proposés dans la page Viseur.</summary>
+        void BuildCrosshairPresets()
+        {
+            CrosshairPresets.Clear();
+            void Add(string name, string sub, CrosshairShape shape, double size, double th,
+                     double gap, string colour, bool outline, double dot = 3)
+                => CrosshairPresets.Add(new CrosshairPreset
+                {
+                    Name = name, Subtitle = sub, Shape = shape, Size = size, Thickness = th,
+                    Gap = gap, DotSize = dot, Colour = colour, Outline = outline
+                });
+
+            Add(T.PreClassic,     T.PreClassicSub,     CrosshairShape.Cross,    12, 3, 0, "#FFFFFF", false);
+            Add(T.PreMinimal,     T.PreMinimalSub,     CrosshairShape.Cross,     9, 2, 4, "#FFFFFF", false);
+            Add(T.PreTurquoise,   T.PreTurquoiseSub,   CrosshairShape.Cross,    11, 4, 3, "#22D3EE", false);
+            Add(T.PreGreen,       T.PreGreenSub,       CrosshairShape.Cross,    11, 4, 3, "#2EE62E", false);
+            Add(T.PreRed,         T.PreRedSub,         CrosshairShape.Cross,    11, 4, 3, "#FF2D20", false);
+            Add(T.PrePurple,      T.PrePurpleSub,      CrosshairShape.Cross,    11, 4, 4, "#C026D3", false);
+            Add(T.PreOutlined,    T.PreOutlinedSub,    CrosshairShape.HollowDot, 10, 7, 0, "#FFFFFF", true, 3);
+            Add(T.PreThick,       T.PreThickSub,       CrosshairShape.Cross,    10, 5, 5, "#FFFFFF", false);
+            Add(T.PreBigOutline,  T.PreBigOutlineSub,  CrosshairShape.HollowDot, 16, 9, 0, "#FFFFFF", true, 4);
+            Add(T.PreYellow,      T.PreYellowSub,      CrosshairShape.Cross,    11, 4, 3, "#F5E70B", false);
+        }
+
+        void ApplyCrosshairPreset(CrosshairPreset? p)
+        {
+            if (p == null) return;
+            p.ApplyTo(Crosshair);
+            StatusText = T.StCrosshairPreset(p.Name);
+        }
+
+        void ToggleCrosshair()
+        {
+            Crosshair.Enabled = !Crosshair.Enabled;
+            StatusText = Crosshair.Enabled ? T.StCrosshairOn : T.StCrosshairOff;
+        }
+
+        /// <summary>Un réglage du viseur a bougé : on remet les fenêtres en accord et on enregistre.</summary>
+        void OnCrosshairChanged()
+        {
+            _crosshair?.Refresh();
+            ScheduleSave();
         }
 
         // ------------------------------------------------------------ écrans
@@ -306,11 +412,12 @@ namespace TacticalColor.ViewModels
                 ?? Monitors.FirstOrDefault(x => x.IsPrimary) ?? Monitors.FirstOrDefault();
             _engine.ApplyAll();
             UpdatePreview();
-            StatusText = $"{Monitors.Count} écran(s) détecté(s)";
+            _crosshair?.Refresh();   // résolution ou disposition des écrans modifiée
+            StatusText = T.StDisplaysDetected(Monitors.Count);
         }
 
         void OnDisplaySettingsChanged(object? s, EventArgs e)
-            => Application.Current?.Dispatcher.BeginInvoke(new Action(() => { DetectMonitors(); StatusText = "Configuration d'écrans modifiée : détection relancée"; }));
+            => Application.Current?.Dispatcher.BeginInvoke(new Action(() => { DetectMonitors(); StatusText = T.StDisplaysChanged; }));
 
         // ------------------------------------------------------------ application des réglages
         void OnSettingsChanged(MonitorInfo m)
@@ -331,10 +438,10 @@ namespace TacticalColor.ViewModels
 
         void ApplyProfile(Profile p)
         {
-            if (_selected == null) { StatusText = "Aucun écran sélectionné"; return; }
+            if (_selected == null) { StatusText = T.NoDisplaySelected; return; }
             _selected.Settings.CopyFrom(p.Settings);
             _state.ActiveProfileId = p.Id; ScheduleSave();
-            StatusText = $"Profil « {p.Name} » appliqué à {_selected.Name}";
+            StatusText = T.StProfileApplied(p.Name, _selected.Name);
         }
 
         void CycleProfile()
@@ -345,14 +452,26 @@ namespace TacticalColor.ViewModels
             SelectedProfile = next; ApplyProfile(next);
         }
 
+        /// <summary>
+        /// La réapplication périodique de la rampe ne sert à rien quand les filtres sont coupés :
+        /// dans ce cas le minuteur est arrêté, l'application ne fait plus rien du tout.
+        /// </summary>
         void ConfigureReapply()
         {
             _reapplyTimer.Stop();
-            if (_state.ReapplySeconds > 0) { _reapplyTimer.Interval = TimeSpan.FromSeconds(_state.ReapplySeconds); _reapplyTimer.Start(); }
+            if (_state.ReapplySeconds > 0 && _engine.FiltersEnabled)
+            {
+                _reapplyTimer.Interval = TimeSpan.FromSeconds(_state.ReapplySeconds);
+                _reapplyTimer.Start();
+            }
         }
 
         void UpdatePreview()
         {
+            // Fenêtre fermée dans la zone de notification ou réduite : aucun calcul d'aperçu.
+            // C'est le poste de dépense le plus lourd (deux images recalculées pixel par pixel).
+            if (_window != null && !UiVisible) { _previewDirty = true; return; }
+            _previewDirty = false;
             BeforeImage ??= PreviewRenderer.Render(null, false, _previewSource);
             if (_selected == null) { AfterImage = BeforeImage; return; }
             var pipe = new ColorPipeline(_selected.Settings, _engine.Luts.Get(_selected.Settings.LutFile));
@@ -364,7 +483,7 @@ namespace TacticalColor.ViewModels
         {
             var dlg = new OpenFileDialog
             {
-                Filter = "Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Tous les fichiers (*.*)|*.*"
+                Filter = T.FilterImages
             };
             if (dlg.ShowDialog() != true) return;
             try
@@ -372,11 +491,11 @@ namespace TacticalColor.ViewModels
                 _previewSource = PreviewRenderer.Load(dlg.FileName);
                 BeforeImage = null; UpdatePreview();
                 Raise(nameof(PreviewSourceNote));
-                StatusText = $"Aperçu calculé sur votre image : {_previewSource.FileName}";
+                StatusText = T.StPreviewImage(_previewSource.FileName);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Image illisible :\n" + ex.Message, "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(T.DlgUnreadableImage + "\n" + ex.Message, T.DlgTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -386,14 +505,14 @@ namespace TacticalColor.ViewModels
         /// </summary>
         void MigrateProfilesIfNeeded()
         {
-            if (_state.ProfilesVersion >= 1) return;
+            if (_state.ProfilesVersion >= StorageService.FactoryVersion) return;
             var mine = Profiles.Where(p => !StorageService.LegacyFactoryNames
                              .Any(n => n.Equals(p.Name, StringComparison.OrdinalIgnoreCase))).ToList();
             Profiles.Clear();
             foreach (var f in StorageService.FactoryProfiles()) Profiles.Add(f);
             foreach (var p in mine)
                 if (!Profiles.Any(x => x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase))) Profiles.Add(p);
-            _state.ProfilesVersion = 1;
+            _state.ProfilesVersion = StorageService.FactoryVersion;
             _store.SaveProfiles(Profiles);
             _store.SaveState(_state);
         }
@@ -403,25 +522,25 @@ namespace TacticalColor.ViewModels
 
         void ImportProfile()
         {
-            var dlg = new OpenFileDialog { Filter = "Profil Tactical Color (*.tcprofile;*.json)|*.tcprofile;*.json", Multiselect = true };
+            var dlg = new OpenFileDialog { Filter = T.FilterProfileOpen, Multiselect = true };
             if (dlg.ShowDialog() != true) return;
             int ok = 0;
             foreach (var f in dlg.FileNames)
             {
                 try { var p = StorageService.ImportProfile(f, _engine.Luts); Profiles.Add(p); SelectedProfile = p; ok++; }
-                catch (Exception ex) { MessageBox.Show($"Import impossible : {Path.GetFileName(f)}\n{ex.Message}", "Tactical Color", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                catch (Exception ex) { MessageBox.Show(T.DlgImportFailedFile(Path.GetFileName(f), ex.Message), T.DlgTitle, MessageBoxButton.OK, MessageBoxImage.Warning); }
             }
             RefreshLutList(); PersistProfiles();
-            StatusText = $"{ok} profil(s) importé(s)";
+            StatusText = T.StProfilesImported(ok);
         }
 
         void ExportProfile()
         {
             if (SelectedProfile == null) return;
-            var dlg = new SaveFileDialog { Filter = "Profil Tactical Color (*.tcprofile)|*.tcprofile", FileName = SelectedProfile.Name + ".tcprofile" };
+            var dlg = new SaveFileDialog { Filter = T.FilterProfileSave, FileName = SelectedProfile.Name + ".tcprofile" };
             if (dlg.ShowDialog() != true) return;
-            try { StorageService.ExportProfile(SelectedProfile, dlg.FileName, _engine.Luts); StatusText = "Profil exporté (LUT incluse si présente)"; }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Export impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try { StorageService.ExportProfile(SelectedProfile, dlg.FileName, _engine.Luts); StatusText = T.StProfileExported; }
+            catch (Exception ex) { MessageBox.Show(ex.Message, T.DlgExportFailed, MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
 
         // ------------------------------------------------------------ LUT
@@ -441,23 +560,23 @@ namespace TacticalColor.ViewModels
             foreach (var f in dlg.FileNames)
             {
                 try { last = _engine.Luts.Import(f); }
-                catch (Exception ex) { MessageBox.Show($"LUT invalide : {Path.GetFileName(f)}\n{ex.Message}", "Import impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                catch (Exception ex) { MessageBox.Show(T.DlgInvalidLut(Path.GetFileName(f), ex.Message), T.DlgImportFailed, MessageBoxButton.OK, MessageBoxImage.Warning); }
             }
             RefreshLutList();
-            if (last != null) { Current.LutFile = last; StatusText = $"LUT importée et sélectionnée : {last}"; }
+            if (last != null) { Current.LutFile = last; StatusText = T.StLutImported(last); }
         }
 
         void ExportBakedLut()
         {
-            var dlg = new SaveFileDialog { Filter = "LUT .cube (*.cube)|*.cube", FileName = "TacticalColor-" + (_selected?.Name ?? "ecran").Replace(' ', '-') + ".cube" };
+            var dlg = new SaveFileDialog { Filter = "LUT .cube (*.cube)|*.cube", FileName = "ColorVision-" + (_selected?.Name ?? "ecran").Replace(' ', '-') + ".cube" };
             if (dlg.ShowDialog() != true) return;
             try
             {
                 var pipe = new ColorPipeline(Current, _engine.Luts.Get(Current.LutFile));
-                pipe.BakeToLut(33, "Tactical Color export").Save(dlg.FileName);
-                StatusText = "LUT 3D 33³ exportée : tous les réglages actuels (et la LUT importée) y sont intégrés";
+                pipe.BakeToLut(33, T.LutExportTitle).Save(dlg.FileName);
+                StatusText = T.StLutBaked;
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Export impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            catch (Exception ex) { MessageBox.Show(ex.Message, T.DlgExportFailed, MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
 
         void ExportSelectedLut()
@@ -465,34 +584,53 @@ namespace TacticalColor.ViewModels
             var f = Current.LutFile; if (string.IsNullOrEmpty(f)) return;
             var dlg = new SaveFileDialog { Filter = "LUT .cube (*.cube)|*.cube", FileName = f };
             if (dlg.ShowDialog() != true) return;
-            try { File.Copy(_engine.Luts.PathOf(f), dlg.FileName, true); StatusText = "LUT exportée (copie du fichier original)"; }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Export impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try { File.Copy(_engine.Luts.PathOf(f), dlg.FileName, true); StatusText = T.StLutCopied; }
+            catch (Exception ex) { MessageBox.Show(ex.Message, T.DlgExportFailed, MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
 
         // ------------------------------------------------------------ raccourcis
         public void AttachWindow(Window w)
         {
+            _window = w;
+            w.IsVisibleChanged += (_, _) => OnUiVisibilityChanged();
+            w.StateChanged += (_, _) => OnUiVisibilityChanged();
             _hotkeys = new HotkeyService(w);
             RegisterHotkeys();
+
+            _crosshair = new CrosshairService(_state.Crosshair, CrosshairTargets);
+            _crosshair.Refresh();
+        }
+
+        /// <summary>Vrai seulement quand la fenêtre est réellement affichée à l'écran.</summary>
+        bool UiVisible => _window != null && _window.IsVisible && _window.WindowState != WindowState.Minimized;
+
+        /// <summary>En revenant à l'écran, on rattrape l'aperçu laissé de côté pendant l'absence.</summary>
+        void OnUiVisibilityChanged()
+        {
+            if (UiVisible && _previewDirty) UpdatePreview();
         }
 
         void RegisterHotkeys()
         {
             if (_hotkeys == null) return;
             var failed = new List<string>();
-            if (!_hotkeys.Register(1, _state.ToggleHotkey, () => FiltersEnabled = !FiltersEnabled)) failed.Add("activer/désactiver");
-            if (!_hotkeys.Register(2, _state.NextProfileHotkey, CycleProfile)) failed.Add("profil suivant");
-            if (!_hotkeys.Register(3, _state.OpenHotkey, () => OpenRequested?.Invoke())) failed.Add("ouvrir l'application");
-            if (failed.Count > 0) StatusText = "Raccourci indisponible (déjà pris par une autre application ?) : " + string.Join(", ", failed);
+            if (!_hotkeys.Register(1, _state.ToggleHotkey, () => FiltersEnabled = !FiltersEnabled)) failed.Add(T.HkToggleShort);
+            if (!_hotkeys.Register(2, _state.NextProfileHotkey, CycleProfile)) failed.Add(T.HkNextShort);
+            if (!_hotkeys.Register(3, _state.OpenHotkey, () => OpenRequested?.Invoke())) failed.Add(T.HkOpenShort);
+            if (!_hotkeys.Register(4, _state.CrosshairHotkey, ToggleCrosshair)) failed.Add(T.ChHotkeyShort);
+            if (failed.Count > 0) StatusText = T.HkUnavailable + string.Join(", ", failed);
         }
 
-        /// <summary>which : 1 = activer/désactiver, 2 = profil suivant, 3 = ouvrir.</summary>
+        /// <summary>which : 1 = activer/désactiver, 2 = profil suivant, 3 = ouvrir, 4 = viseur.</summary>
         public void SetHotkey(int which, HotkeyBinding b)
         {
-            var target = which == 1 ? _state.ToggleHotkey : which == 2 ? _state.NextProfileHotkey : _state.OpenHotkey;
+            var target = which == 1 ? _state.ToggleHotkey
+                       : which == 2 ? _state.NextProfileHotkey
+                       : which == 4 ? _state.CrosshairHotkey
+                       : _state.OpenHotkey;
             target.Ctrl = b.Ctrl; target.Alt = b.Alt; target.Shift = b.Shift; target.Win = b.Win; target.Key = b.Key;
             RegisterHotkeys(); ScheduleSave();
-            if (!StatusText.StartsWith("Raccourci indisponible")) StatusText = "Raccourci enregistré : " + target.Display;
+            if (!StatusText.StartsWith(T.HkUnavailablePrefix)) StatusText = T.HkSaved + target.Display;
         }
 
         // ------------------------------------------------------------ sauvegarde
@@ -510,6 +648,8 @@ namespace TacticalColor.ViewModels
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             _applyTimer.Stop(); _reapplyTimer.Stop(); _saveTimer.Stop();
             SaveAll();
+            _state.Crosshair.Changed -= OnCrosshairChanged;
+            _crosshair?.Dispose();   // ferme les fenêtres de viseur
             _hotkeys?.Dispose();
             _engine.Dispose(); // restaure les rampes d'origine et la saturation neutre
         }

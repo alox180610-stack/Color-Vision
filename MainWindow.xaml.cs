@@ -32,6 +32,7 @@ namespace TacticalColor.Views
             FrameworkElement? next = ((RadioButton)sender).Tag?.ToString() switch
             {
                 "Classic" => PageClassic,
+                "Crosshair" => PageCrosshair,
                 "Advanced" => PageAdvanced,
                 "Profiles" => PageProfiles,
                 "Displays" => PageDisplays,
