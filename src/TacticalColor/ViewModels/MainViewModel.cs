@@ -23,6 +23,11 @@ namespace TacticalColor.ViewModels
         readonly DispatcherTimer _applyTimer, _saveTimer, _reapplyTimer;
         HotkeyService? _hotkeys;
         CrosshairService? _crosshair;
+        List<DisplayMode> _modes = new();
+        ResolutionItem? _resolution;
+        RateItem? _rate;
+        string _resLine = "";
+        bool _loadingModes;
         Window? _window;
         bool _previewDirty;
         MonitorInfo? _selected;
@@ -75,6 +80,26 @@ namespace TacticalColor.ViewModels
         public HotkeyBinding NextProfileHotkey => _state.NextProfileHotkey;
         public HotkeyBinding OpenHotkey => _state.OpenHotkey;
         public HotkeyBinding CrosshairHotkey => _state.CrosshairHotkey;
+
+        /// <summary>Définitions proposées pour l'écran sélectionné.</summary>
+        public ObservableCollection<ResolutionItem> Resolutions { get; } = new();
+        /// <summary>Fréquences disponibles pour la définition choisie.</summary>
+        public ObservableCollection<RateItem> Rates { get; } = new();
+
+        public ResolutionItem? SelectedResolution
+        {
+            get => _resolution;
+            set { if (Set(ref _resolution, value) && !_loadingModes) RebuildRates(_rate?.Hz); }
+        }
+
+        public RateItem? SelectedRate
+        {
+            get => _rate;
+            set => Set(ref _rate, value);
+        }
+
+        /// <summary>Ligne « Actuel : 1920 × 1080 à 280 Hz » sous les listes.</summary>
+        public string ResCurrentLine { get => _resLine; private set => Set(ref _resLine, value); }
         /// <summary>Réglages du viseur superposé, liés directement par la page Viseur.</summary>
         public CrosshairSettings Crosshair => _state.Crosshair;
         /// <summary>Viseurs tout prêts, reconstruits quand la langue change.</summary>
@@ -89,6 +114,7 @@ namespace TacticalColor.ViewModels
                 Raise(nameof(Current)); Raise(nameof(SelectedLut)); Raise(nameof(LutInfo)); Raise(nameof(SelectedMonitorTitle));
                 UpdatePreview();
                 if (Crosshair.Target == CrosshairTarget.Selected) _crosshair?.Refresh();
+                RebuildModes();
                 if (value != null) { _state.SelectedMonitorKey = value.Key; ScheduleSave(); }
             }
         }
@@ -148,6 +174,7 @@ namespace TacticalColor.ViewModels
                 _state.Language = v;
                 Services.Loc.I.Lang = v;
                 BuildCrosshairPresets();   // les noms des préréglages suivent la langue
+                RebuildModes();            // et la ligne « Actuel : … »
                 Raise(); Raise(nameof(IsFrench)); Raise(nameof(IsEnglish)); Raise(nameof(Loc));
                 ScheduleSave();
             }
@@ -217,6 +244,7 @@ namespace TacticalColor.ViewModels
         public ICommand ResetCrosshairCommand { get; private set; } = null!;
         public ICommand CentreCrosshairCommand { get; private set; } = null!;
         public ICommand ApplyCrosshairPresetCommand { get; private set; } = null!;
+        public ICommand ApplyResolutionCommand { get; private set; } = null!;
 
         void BuildCommands()
         {
@@ -224,6 +252,7 @@ namespace TacticalColor.ViewModels
             ToggleCrosshairCommand = new RelayCommand(ToggleCrosshair);
             ResetCrosshairCommand = new RelayCommand(() => { Crosshair.Reset(); StatusText = T.StCrosshairReset; });
             ApplyCrosshairPresetCommand = new RelayCommand(p => ApplyCrosshairPreset(p as CrosshairPreset));
+            ApplyResolutionCommand = new RelayCommand(ApplyResolution);
             CentreCrosshairCommand = new RelayCommand(() => { Crosshair.OffsetX = 0; Crosshair.OffsetY = 0; StatusText = T.StCrosshairCentred; });
             ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = T.StDisplayReset; });
             ResetBasicCommand = new RelayCommand(() =>
@@ -331,6 +360,119 @@ namespace TacticalColor.ViewModels
             }, () => !string.IsNullOrEmpty(Current.LutFile));
         }
 
+        // ------------------------------------------------------------ résolution d'écran
+        /// <summary>Relit tous les modes du pilote pour l'écran sélectionné.</summary>
+        void RebuildModes()
+        {
+            _loadingModes = true;
+            try
+            {
+                Resolutions.Clear();
+                Rates.Clear();
+                _modes = new List<DisplayMode>();
+
+                var mon = _selected;
+                DisplayMode? cur = null;
+                if (mon != null && !string.IsNullOrEmpty(mon.DeviceName))
+                {
+                    _modes = DisplayModeService.Enumerate(mon.DeviceName);
+                    cur = DisplayModeService.Current(mon.DeviceName);
+                }
+
+                var seen = new HashSet<long>();
+                foreach (var m in _modes)
+                {
+                    long key = ((long)m.Width << 20) | (uint)m.Height;
+                    if (!seen.Add(key)) continue;
+                    Resolutions.Add(new ResolutionItem
+                    {
+                        Width = m.Width,
+                        Height = m.Height,
+                        Label = $"{m.Width} × {m.Height}"
+                    });
+                }
+
+                _resolution = null;
+                if (cur.HasValue)
+                    foreach (var r in Resolutions)
+                        if (r.Width == cur.Value.Width && r.Height == cur.Value.Height) { _resolution = r; break; }
+                if (_resolution == null && Resolutions.Count > 0) _resolution = Resolutions[0];
+                Raise(nameof(SelectedResolution));
+
+                RebuildRates(cur?.Hz);
+                ResCurrentLine = cur.HasValue
+                    ? T.ResCurrentLine(cur.Value.Width, cur.Value.Height, cur.Value.Hz)
+                    : T.ResNone;
+            }
+            catch
+            {
+                ResCurrentLine = T.ResNone;
+            }
+            finally { _loadingModes = false; }
+        }
+
+        /// <summary>Remplit les fréquences de la définition choisie, la plus élevée en premier.</summary>
+        void RebuildRates(int? prefer)
+        {
+            Rates.Clear();
+            var r = _resolution;
+            if (r != null)
+            {
+                var hz = new List<int>();
+                foreach (var m in _modes)
+                    if (m.Width == r.Width && m.Height == r.Height && !hz.Contains(m.Hz)) hz.Add(m.Hz);
+                hz.Sort((a, b) => b.CompareTo(a));
+                foreach (var v in hz) Rates.Add(new RateItem { Hz = v, Label = $"{v} Hz" });
+            }
+
+            _rate = null;
+            if (prefer.HasValue)
+                foreach (var x in Rates)
+                    if (x.Hz == prefer.Value) { _rate = x; break; }
+            if (_rate == null && Rates.Count > 0) _rate = Rates[0];
+            Raise(nameof(SelectedRate));
+        }
+
+        /// <summary>
+        /// Applique la définition et la fréquence choisies. Le mode est d'abord testé, puis
+        /// un compte à rebours revient en arrière si l'utilisateur ne confirme pas.
+        /// </summary>
+        void ApplyResolution()
+        {
+            var mon = _selected;
+            var r = _resolution;
+            var hz = _rate;
+            if (mon == null || r == null || hz == null || string.IsNullOrEmpty(mon.DeviceName)) return;
+
+            var before = DisplayModeService.Current(mon.DeviceName);
+            var target = new DisplayMode(r.Width, r.Height, hz.Hz, 32, false);
+
+            if (before.HasValue && before.Value.Equals(target)) { StatusText = T.StResUnchanged; return; }
+
+            int test = DisplayModeService.Test(mon.DeviceName, target);
+            if (test != Native.NativeMethods.DISP_CHANGE_SUCCESSFUL)
+            { StatusText = T.StResRefused(DescribeModeError(test)); return; }
+
+            int applied = DisplayModeService.Apply(mon.DeviceName, target);
+            if (applied != Native.NativeMethods.DISP_CHANGE_SUCCESSFUL)
+            { StatusText = T.StResRefused(DescribeModeError(applied)); return; }
+
+            bool keep = Views.ConfirmModeWindow.Ask(_window, target.ToString(), 15);
+            if (!keep && before.HasValue) DisplayModeService.Apply(mon.DeviceName, before.Value);
+
+            DetectMonitors();   // réapplique les filtres et replace le viseur
+            RebuildModes();
+            StatusText = keep ? T.StResApplied(target.ToString(), mon.Name) : T.StResReverted;
+        }
+
+        string DescribeModeError(int code) => code switch
+        {
+            Native.NativeMethods.DISP_CHANGE_RESTART => T.ResErrRestart,
+            Native.NativeMethods.DISP_CHANGE_BADMODE => T.ResErrBadMode,
+            Native.NativeMethods.DISP_CHANGE_FAILED => T.ResErrFailed,
+            _ => T.ResErrOther,
+        };
+
         // ------------------------------------------------------------ viseur superposé
         /// <summary>Écrans sur lesquels le viseur doit apparaître, selon le réglage choisi.</summary>
         List<ScreenRect> CrosshairTargets()
@@ -413,6 +555,7 @@ namespace TacticalColor.ViewModels
             _engine.ApplyAll();
             UpdatePreview();
             _crosshair?.Refresh();   // résolution ou disposition des écrans modifiée
+            RebuildModes();
             StatusText = T.StDisplaysDetected(Monitors.Count);
         }
 

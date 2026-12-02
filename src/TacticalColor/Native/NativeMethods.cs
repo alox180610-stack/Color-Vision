@@ -50,6 +50,31 @@ namespace TacticalColor.Native
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern bool EnumDisplaySettings(string? lpszDeviceName, int iModeNum, ref DEVMODE lpDevMode);
 
+        // ---- Changement de résolution (user32, API documentée) ----
+        public const uint DM_BITSPERPEL = 0x00040000;
+        public const uint DM_PELSWIDTH = 0x00080000;
+        public const uint DM_PELSHEIGHT = 0x00100000;
+        public const uint DM_DISPLAYFLAGS = 0x00200000;
+        public const uint DM_DISPLAYFREQUENCY = 0x00400000;
+
+        public const uint CDS_UPDATEREGISTRY = 0x00000001;   // applique et retient
+        public const uint CDS_TEST = 0x00000002;             // vérifie sans rien changer
+
+        public const int DISP_CHANGE_SUCCESSFUL = 0;
+        public const int DISP_CHANGE_RESTART = 1;
+        public const int DISP_CHANGE_FAILED = -1;
+        public const int DISP_CHANGE_BADMODE = -2;
+        public const int DISP_CHANGE_NOTUPDATED = -3;
+        public const int DISP_CHANGE_BADFLAGS = -4;
+        public const int DISP_CHANGE_BADPARAM = -5;
+        public const int DISP_CHANGE_BADDUALVIEW = -6;
+
+        public const uint DM_INTERLACED = 0x00000002;        // bit de dmDisplayFlags
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern int ChangeDisplaySettingsEx(string? lpszDeviceName, ref DEVMODE lpDevMode,
+                                                         IntPtr hwnd, uint dwflags, IntPtr lParam);
+
         [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern IntPtr CreateDC(string? lpszDriver, string? lpszDevice, string? lpszOutput, IntPtr lpInitData);
 

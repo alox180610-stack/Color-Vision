@@ -1,6 +1,61 @@
 <UserControl x:Class="TacticalColor.Views.DisplaysPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:TacticalColor.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
         <StackPanel Margin="0,0,0,12">
+
+            <!-- ===== Panneau Écran : définition et fréquence (disposition de la maquette) ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Loc.ResTitle}" FontSize="17" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="{Binding Loc.ResSubtitle}" Style="{StaticResource Muted}"
+                               Margin="0,6,0,20" TextWrapping="Wrap"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="300"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{Binding Loc.ResLabelScreen}" Style="{StaticResource FieldLabel}" Margin="0,0,16,12"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource TcCombo}" Margin="0,0,0,12"
+                                  ItemsSource="{Binding Monitors}" DisplayMemberPath="Title"
+                                  SelectedItem="{Binding SelectedMonitor, Mode=TwoWay}"/>
+
+                        <TextBlock Grid.Row="1" Text="{Binding Loc.ResLabelResolution}" Style="{StaticResource FieldLabel}" Margin="0,0,16,12"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource TcCombo}" Margin="0,0,0,12"
+                                  ItemsSource="{Binding Resolutions}" DisplayMemberPath="Label"
+                                  SelectedItem="{Binding SelectedResolution, Mode=TwoWay}"/>
+
+                        <TextBlock Grid.Row="2" Text="{Binding Loc.ResLabelRate}" Style="{StaticResource FieldLabel}" Margin="0,0,16,0"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" Style="{StaticResource TcCombo}"
+                                  ItemsSource="{Binding Rates}" DisplayMemberPath="Label"
+                                  SelectedItem="{Binding SelectedRate, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,20,0">
+                            <TextBlock Text="{Binding ResCurrentLine}" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding Loc.ResHint}" Style="{StaticResource Muted}" Opacity="0.65"
+                                       TextWrapping="Wrap" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" MinWidth="170" Margin="0"
+                                VerticalAlignment="Bottom" Content="{Binding Loc.ResApply}"
+                                Command="{Binding ApplyResolutionCommand}"/>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,20,0,0" TextWrapping="Wrap" Text="{Binding Loc.ResNoteMethod}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Loc.ResNoteSafety}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Loc.ResNoteSide}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Loc.ResNoteList}"/>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Loc.DetectedDisplays}" Style="{StaticResource SectionTitle}"/>

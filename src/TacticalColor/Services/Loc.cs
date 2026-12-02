@@ -288,6 +288,46 @@ namespace TacticalColor.Services
         public string StCrosshairReset => S("Viseur réinitialisé", "Crosshair reset");
         public string StCrosshairCentred => S("Viseur recentré", "Crosshair re-centred");
 
+        // ---------------- Résolution d'écran ----------------
+        public string ResTitle => S("ÉCRAN", "DISPLAY");
+        public string ResCurrent => S("Mode actuel", "Current mode");
+        public string ResSubtitle => S("Change la résolution et la fréquence (Hz) de ton écran, directement via Windows.",
+                                        "Change your display's resolution and refresh rate (Hz), straight through Windows.");
+        public string ResLabelScreen => S("ÉCRAN", "DISPLAY");
+        public string ResLabelResolution => S("RÉSOLUTION", "RESOLUTION");
+        public string ResLabelRate => S("FRÉQUENCE (Hz)", "REFRESH RATE (Hz)");
+        public string ResCurrentLine(int w, int h, int hz) => _lang == "en"
+            ? $"Current: {w} × {h} at {hz} Hz"
+            : $"Actuel : {w} × {h} à {hz} Hz";
+        public string ResHint => S("Si l'image devient illisible, ne touche à rien : la résolution précédente revient toute seule au bout de 15 secondes.",
+                                   "If the picture becomes unreadable, do nothing: the previous resolution comes back on its own after 15 seconds.");
+        public string ResChoose => S("DÉFINITIONS DISPONIBLES", "AVAILABLE RESOLUTIONS");
+        public string ResRates => S("FRÉQUENCES POUR CETTE DÉFINITION", "REFRESH RATES FOR THIS RESOLUTION");
+        public string ResApply => S("Appliquer", "Apply");
+        public string ResBack => S("Revenir à la résolution de départ", "Back to the starting resolution");
+        public string ResReload => S("Relire la liste", "Reload the list");
+        public string ResBadgeCurrent => S("actuel", "current");
+        public string ResBadgeMax => S("maximale", "maximum");
+        public string ResKeepTitle => S("Garder cette résolution ?", "Keep this resolution?");
+        public string ResKeep => S("Garder", "Keep");
+        public string ResKeepHint => S("Si tu ne vois rien ou si l'image est illisible, ne touche à rien : la résolution précédente revient toute seule à la fin du compte à rebours.", "If you see nothing, or the picture is unreadable, do nothing: the previous resolution comes back on its own when the countdown ends.");
+        public string ResNoteMethod => S("Le changement passe par ChangeDisplaySettingsEx, l'API de Windows. C'est la même chose que par les Paramètres d'affichage, écran par écran.", "The change goes through ChangeDisplaySettingsEx, the Windows API. It is the same thing as using Display settings, display by display.");
+        public string ResNoteSafety => S("Chaque mode est vérifié avant d'être appliqué, puis un compte à rebours de 15 secondes revient en arrière si tu ne confirmes pas. Tu ne peux pas rester bloqué sur un écran noir.", "Every mode is checked before being applied, then a 15-second countdown reverts it if you do not confirm. You cannot end up stuck on a black screen.");
+        public string ResNoteSide => S("Changer de résolution réinitialise souvent la rampe gamma : les filtres sont réappliqués juste après, et le viseur est replacé.", "Changing resolution often resets the gamma ramp: the filters are re-applied right after, and the crosshair is repositioned.");
+        public string ResNoteList => S("La liste vient du pilote de la carte graphique. Un mode listé n'est pas toujours confortable pour la dalle : l'image peut être étirée ou floue.", "The list comes from the graphics driver. A listed mode is not always comfortable for the panel: the picture can be stretched or blurry.");
+        public string ResNone => S("Aucun mode lisible pour cet écran.", "No readable mode for this display.");
+        public string ResRevertIn(int s) => _lang == "en" ? $"Revert ({s} s)" : $"Revenir en arrière ({s} s)";
+        public string StResApplied(string mode, string display) => _lang == "en"
+            ? $"Resolution applied: {mode} on {display}"
+            : $"Résolution appliquée : {mode} sur {display}";
+        public string StResReverted => S("Résolution précédente rétablie", "Previous resolution restored");
+        public string StResRefused(string why) => _lang == "en" ? $"Mode refused: {why}" : $"Mode refusé : {why}";
+        public string StResUnchanged => S("C'est déjà la résolution actuelle", "That is already the current resolution");
+        public string ResErrRestart => S("Windows demande un redémarrage pour ce mode", "Windows asks for a restart for this mode");
+        public string ResErrBadMode => S("ce mode n'est pas accepté par l'écran", "this mode is not accepted by the display");
+        public string ResErrFailed => S("le pilote a refusé le changement", "the driver refused the change");
+        public string ResErrOther => S("refus de Windows", "refused by Windows");
+
         // ---------------- Viseurs tout prêts ----------------
         public string ChPresets => S("VISEURS TOUT PRÊTS", "READY-MADE CROSSHAIRS");
         public string ChPresetsHint => S("Un clic applique l'allure. L'écran ciblé et le décalage ne changent pas.", "One click applies the look. The target display and the offset are left alone.");

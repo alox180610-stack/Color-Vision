@@ -7,17 +7,17 @@
         FontFamily="{StaticResource UiFont}" FontSize="13"
         WindowStyle="None" WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
-            <RowDefinition Height="56"/>
+            <RowDefinition Height="46"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="28"/>
+            <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
-        <!-- Barre du haut : marque, onglets, état, écrans, marche/arrêt, boutons fenêtre -->
+        <!-- ================= Barre du haut : marque, état, écrans, marche/arrêt, fenêtre ================= -->
         <Border Grid.Row="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -26,32 +26,16 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Marque -->
-                <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
-                    <Ellipse Width="12" Height="12" Fill="{StaticResource AccentBrush}">
-                        <Ellipse.Effect><DropShadowEffect Color="#22D3EE" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
-                    </Ellipse>
-                    <TextBlock Text="{Binding Loc.Brand}" FontSize="14" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="{Binding Loc.Brand}" FontSize="13" FontWeight="Bold" Margin="11,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- Onglets -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
-                            HorizontalAlignment="Left" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabHome}" Tag="Classic" IsChecked="True" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabCrosshair}" Tag="Crosshair" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabLut}" Tag="Advanced" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.Profiles}" Tag="Profiles" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabDisplays}" Tag="Displays" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="{Binding Loc.TabSettings}" Tag="Settings" Checked="Nav_Checked"/>
-                </StackPanel>
-
-                <!-- Côté droit -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
 
-                    <!-- État des filtres -->
                     <Border Style="{StaticResource Chip}">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
                                         <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
@@ -63,7 +47,7 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock VerticalAlignment="Center" Margin="7,0,0,0" FontSize="11" FontWeight="Bold">
+                            <TextBlock VerticalAlignment="Center" Margin="7,0,0,0" FontSize="10.5" FontWeight="Bold">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="INACTIF"/>
@@ -80,19 +64,16 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Nombre d'écrans détectés -->
                     <Border Style="{StaticResource Chip}" ToolTip="{Binding Loc.TipDisplayCount}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding Monitors.Count}" Margin="7,0,0,0" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Monitors.Count}" Margin="7,0,0,0" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Marche / arrêt des filtres -->
                     <Button Style="{StaticResource AccentIconButton}" Content="&#xE7E8;" Command="{Binding ToggleFiltersCommand}"
                             ToolTip="{Binding Loc.TipTogglePower}"/>
 
-                    <!-- Boutons de fenêtre -->
                     <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="10,0,0,0"/>
                     <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click" Content="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
                     <Button Style="{StaticResource CaptionButton}" Click="Close_Click" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
@@ -100,20 +81,76 @@
             </Grid>
         </Border>
 
-        <!-- Contenu -->
-        <Grid x:Name="PageHost" Grid.Row="1">
-            <Grid.RenderTransform><TranslateTransform x:Name="PageShift"/></Grid.RenderTransform>
-            <local:ClassicPage x:Name="PageClassic"/>
-            <local:CrosshairPage x:Name="PageCrosshair" Visibility="Collapsed" Margin="20,14,20,0"/>
-            <local:AdvancedPage x:Name="PageAdvanced" Visibility="Collapsed" Margin="20,14,20,0"/>
-            <local:ProfilesPage x:Name="PageProfiles" Visibility="Collapsed" Margin="20,14,20,0"/>
-            <local:DisplaysPage x:Name="PageDisplays" Visibility="Collapsed" Margin="20,14,20,0"/>
-            <local:SettingsPage x:Name="PageSettings" Visibility="Collapsed" Margin="20,14,20,0"/>
+        <!-- ================= Corps : colonne de navigation + page ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="78"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,1,0">
+                <StackPanel Margin="0,10,0,0">
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Classic" IsChecked="True" Checked="Nav_Checked" ToolTip="{Binding Loc.TabHome}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M4 8H20 M4 16H20 M10 5.5V10.5 M15 13.5V18.5"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.TabHome}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Crosshair" Checked="Nav_Checked" ToolTip="{Binding Loc.TabCrosshair}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M12 3V8 M12 16V21 M3 12H8 M16 12H21 M 12,7.6 A 4.4,4.4 0 1 0 12,16.4 A 4.4,4.4 0 1 0 12,7.6 Z"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.TabCrosshair}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Advanced" Checked="Nav_Checked" ToolTip="{Binding Loc.TabLut}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z M4 7.5 L12 12 L20 7.5 M12 12 V21"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.TabLut}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Profiles" Checked="Nav_Checked" ToolTip="{Binding Loc.Profiles}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M12 3 L21 8 L12 13 L3 8 Z M3 12.6 L12 17.6 L21 12.6 M3 16.6 L12 21.6 L21 16.6"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.Profiles}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Displays" Checked="Nav_Checked" ToolTip="{Binding Loc.TabDisplays}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M3 5 H21 V16.5 H3 Z M9 20.5 H15 M12 16.5 V20.5"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.TabDisplays}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavItem}" Tag="Settings" Checked="Nav_Checked" ToolTip="{Binding Loc.TabSettings}">
+                        <StackPanel>
+                            <Path Style="{StaticResource NavIcon}" Data="M 12,8 A 4,4 0 1 0 12,16 A 4,4 0 1 0 12,8 Z M12 5.1V8 M12 16V18.9 M5.1 12H8 M16 12H18.9 M7.1 7.1 L9.2 9.2 M14.8 14.8 L16.9 16.9 M16.9 7.1 L14.8 9.2 M9.2 14.8 L7.1 16.9"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Loc.TabSettings}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                </StackPanel>
+            </Border>
+
+            <Grid x:Name="PageHost" Grid.Column="1">
+                <Grid.RenderTransform><TranslateTransform x:Name="PageShift"/></Grid.RenderTransform>
+                <local:ClassicPage x:Name="PageClassic"/>
+                <local:CrosshairPage x:Name="PageCrosshair" Visibility="Collapsed" Margin="20,14,20,0"/>
+                <local:AdvancedPage x:Name="PageAdvanced" Visibility="Collapsed" Margin="20,14,20,0"/>
+                <local:ProfilesPage x:Name="PageProfiles" Visibility="Collapsed" Margin="20,14,20,0"/>
+                <local:DisplaysPage x:Name="PageDisplays" Visibility="Collapsed" Margin="20,14,20,0"/>
+                <local:SettingsPage x:Name="PageSettings" Visibility="Collapsed" Margin="20,14,20,0"/>
+            </Grid>
         </Grid>
 
-        <!-- Barre d'état -->
+        <!-- ================= Barre d'état ================= -->
         <Border Grid.Row="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,0,0">
-            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center"
+                       Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
         </Border>
     </Grid>
 </Window>
