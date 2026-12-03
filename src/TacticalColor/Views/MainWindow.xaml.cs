@@ -51,6 +51,11 @@ namespace TacticalColor.Views
             PageShift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, slide);
         }
 
+        void Profile_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_vm.OpenProfileCommand.CanExecute(null)) _vm.OpenProfileCommand.Execute(null);
+        }
+
         void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
         void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         void Close_Click(object sender, RoutedEventArgs e) => Close();

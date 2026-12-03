@@ -28,6 +28,7 @@ namespace TacticalColor.ViewModels
         RateItem? _rate;
         string _resLine = "";
         bool _loadingModes;
+        System.Windows.Media.ImageSource? _avatar;
         Window? _window;
         bool _previewDirty;
         MonitorInfo? _selected;
@@ -62,6 +63,8 @@ namespace TacticalColor.ViewModels
             ConfigureReapply();
 
             _state.Crosshair.Changed += OnCrosshairChanged;
+            _state.Profile.Changed += OnProfileChanged;
+            ReloadAvatar();
             BuildCrosshairPresets();
 
             BuildCommands();
@@ -80,6 +83,18 @@ namespace TacticalColor.ViewModels
         public HotkeyBinding NextProfileHotkey => _state.NextProfileHotkey;
         public HotkeyBinding OpenHotkey => _state.OpenHotkey;
         public HotkeyBinding CrosshairHotkey => _state.CrosshairHotkey;
+
+        /// <summary>Profil local : pseudo et photo. Rien n'est envoyé nulle part.</summary>
+        public UserProfile Profile => _state.Profile;
+
+        /// <summary>Photo de profil chargée, ou null s'il n'y en a pas.</summary>
+        public System.Windows.Media.ImageSource? AvatarImage
+        {
+            get => _avatar;
+            private set { if (Set(ref _avatar, value)) Raise(nameof(HasAvatar)); }
+        }
+
+        public bool HasAvatar => _avatar != null;
 
         /// <summary>Définitions proposées pour l'écran sélectionné.</summary>
         public ObservableCollection<ResolutionItem> Resolutions { get; } = new();
@@ -245,6 +260,7 @@ namespace TacticalColor.ViewModels
         public ICommand CentreCrosshairCommand { get; private set; } = null!;
         public ICommand ApplyCrosshairPresetCommand { get; private set; } = null!;
         public ICommand ApplyResolutionCommand { get; private set; } = null!;
+        public ICommand OpenProfileCommand { get; private set; } = null!;
 
         void BuildCommands()
         {
@@ -253,6 +269,7 @@ namespace TacticalColor.ViewModels
             ResetCrosshairCommand = new RelayCommand(() => { Crosshair.Reset(); StatusText = T.StCrosshairReset; });
             ApplyCrosshairPresetCommand = new RelayCommand(p => ApplyCrosshairPreset(p as CrosshairPreset));
             ApplyResolutionCommand = new RelayCommand(ApplyResolution);
+            OpenProfileCommand = new RelayCommand(OpenProfile);
             CentreCrosshairCommand = new RelayCommand(() => { Crosshair.OffsetX = 0; Crosshair.OffsetY = 0; StatusText = T.StCrosshairCentred; });
             ResetCurrentCommand = new RelayCommand(() => { Current.Reset(); StatusText = T.StDisplayReset; });
             ResetBasicCommand = new RelayCommand(() =>
@@ -358,6 +375,43 @@ namespace TacticalColor.ViewModels
                 foreach (var m in Monitors) if (m.Settings.LutFile == f) m.Settings.LutFile = null;
                 _engine.Luts.Delete(f); RefreshLutList(); StatusText = T.StLutDeleted;
             }, () => !string.IsNullOrEmpty(Current.LutFile));
+        }
+
+        // ------------------------------------------------------------ profil local
+        void OnProfileChanged() => ScheduleSave();
+
+        void ReloadAvatar() => AvatarImage = AvatarService.Load();
+
+        void OpenProfile()
+        {
+            try
+            {
+                var w = new Views.ProfileWindow(this);
+                if (_window != null && _window.IsVisible) w.Owner = _window;
+                w.ShowDialog();
+            }
+            catch { /* la fenêtre de profil ne doit jamais faire tomber l'application */ }
+        }
+
+        /// <summary>Demande une image, la recadre au carré et l'enregistre comme photo de profil.</summary>
+        public void PickAvatar()
+        {
+            var dlg = new OpenFileDialog { Filter = T.ProfFilter, Multiselect = false };
+            if (dlg.ShowDialog() != true) return;
+
+            if (!AvatarService.SaveFrom(dlg.FileName)) { StatusText = T.StProfPhotoFailed; return; }
+
+            Profile.AvatarVersion++;   // force le réaffichage : le chemin du fichier ne change pas
+            ReloadAvatar();
+            StatusText = T.StProfSaved;
+        }
+
+        public void RemoveAvatar()
+        {
+            AvatarService.Remove();
+            Profile.AvatarVersion++;
+            ReloadAvatar();
+            StatusText = T.StProfSaved;
         }
 
         // ------------------------------------------------------------ résolution d'écran
@@ -792,6 +846,7 @@ namespace TacticalColor.ViewModels
             _applyTimer.Stop(); _reapplyTimer.Stop(); _saveTimer.Stop();
             SaveAll();
             _state.Crosshair.Changed -= OnCrosshairChanged;
+            _state.Profile.Changed -= OnProfileChanged;
             _crosshair?.Dispose();   // ferme les fenêtres de viseur
             _hotkeys?.Dispose();
             _engine.Dispose(); // restaure les rampes d'origine et la saturation neutre

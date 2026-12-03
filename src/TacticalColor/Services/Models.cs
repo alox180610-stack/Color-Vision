@@ -92,6 +92,8 @@ namespace TacticalColor.Services
         public HotkeyBinding NextProfileHotkey { get; set; } = HotkeyBinding.Make("F10");
         public HotkeyBinding OpenHotkey { get; set; } = HotkeyBinding.Make("F11");
         public HotkeyBinding CrosshairHotkey { get; set; } = HotkeyBinding.Make("F8");
+        /// <summary>Profil local : pseudo et photo, enregistrés sur cette machine.</summary>
+        public UserProfile Profile { get; set; } = new();
         /// <summary>Viseur superposé (fenêtre transparente au-dessus de l'écran).</summary>
         public CrosshairSettings Crosshair { get; set; } = new();
         public Dictionary<string, MonitorState> Monitors { get; set; } = new();

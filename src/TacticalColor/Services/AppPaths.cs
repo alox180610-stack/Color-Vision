@@ -16,6 +16,8 @@ namespace TacticalColor.Services
         public static string State => Path.Combine(Root, "state.json");
         public static string Profiles => Path.Combine(Root, "profiles.json");
         public static string DirtyFlag => Path.Combine(Root, "running.flag");
+        /// <summary>Photo de profil, enregistrée en PNG carré de 160 px.</summary>
+        public static string Avatar => Path.Combine(Root, "avatar.png");
 
         public static void Ensure()
         {

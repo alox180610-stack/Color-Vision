@@ -14,7 +14,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="46"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="26"/>
+            <RowDefinition Height="38"/>
         </Grid.RowDefinitions>
 
         <!-- ================= Barre du haut : marque, état, écrans, marche/arrêt, fenêtre ================= -->
@@ -147,10 +147,49 @@
             </Grid>
         </Grid>
 
-        <!-- ================= Barre d'état ================= -->
+        <!-- ================= Barre d'état + pastille de profil ================= -->
         <Border Grid.Row="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,0,0">
-            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center"
-                       Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center"
+                           Margin="18,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+
+                <Border Grid.Column="1" x:Name="ProfilePill" Cursor="Hand" CornerRadius="16" Padding="9,4,5,4"
+                        Margin="0,4,10,4" Background="Transparent" MouseLeftButtonDown="Profile_Click"
+                        ToolTip="{Binding Loc.ProfOpen}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" FontSize="11.5" Margin="0,0,9,0"
+                                   Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="150">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding Profile.Name}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Profile.Name}" Value="">
+                                            <Setter Property="Text" Value="{Binding Loc.ProfAnonymous}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <Grid Width="26" Height="26">
+                            <Ellipse Fill="{StaticResource Panel2Brush}" Stroke="{StaticResource BorderBrush2}" StrokeThickness="1"/>
+                            <TextBlock Text="{Binding Profile.Initial}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Ellipse>
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
     </Grid>
 </Window>

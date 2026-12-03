@@ -1,0 +1,42 @@
+<Window x:Class="TacticalColor.Views.ProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="430" Height="470"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{StaticResource TextBrush}">
+    <Border Background="{StaticResource PanelBrush}" CornerRadius="14"
+            BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Padding="26,22,26,20">
+        <StackPanel>
+            <TextBlock Text="{Binding Loc.ProfTitle}" Style="{StaticResource MicroTitle}" Margin="0,0,0,18"/>
+
+            <!-- Pastille : la photo recouvre l'initiale quand elle existe -->
+            <Grid Width="104" Height="104" HorizontalAlignment="Center">
+                <Ellipse Fill="{StaticResource Panel2Brush}" Stroke="{StaticResource BorderBrush2}" StrokeThickness="1"/>
+                <TextBlock Text="{Binding Profile.Initial}" FontSize="38" FontWeight="Bold"
+                           Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Ellipse>
+                    <Ellipse.Fill>
+                        <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill"/>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Grid>
+
+            <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
+                <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.ProfChange}" Click="Pick_Click"/>
+                <Button Style="{StaticResource GhostButton}" Content="{Binding Loc.ProfRemove}" Click="Remove_Click"/>
+            </WrapPanel>
+
+            <TextBlock Text="{Binding Loc.ProfName}" Style="{StaticResource FieldLabel}" Margin="0,20,0,8"/>
+            <TextBox Style="{StaticResource TcTextBox}" MaxLength="24"
+                     Text="{Binding Profile.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Style="{StaticResource Muted}" Margin="0,16,0,0" TextWrapping="Wrap" Text="{Binding Loc.ProfNoteLocal}"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Loc.ProfNoteCrop}"/>
+
+            <Button Style="{StaticResource PrimaryButton}" Content="{Binding Loc.ProfSave}" Click="Done_Click"
+                    HorizontalAlignment="Right" Margin="0,18,0,0" MinWidth="130" IsDefault="True"/>
+        </StackPanel>
+    </Border>
+</Window>

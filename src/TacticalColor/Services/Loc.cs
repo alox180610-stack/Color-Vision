@@ -286,6 +286,24 @@ namespace TacticalColor.Services
         public string StCrosshairOff => S("Viseur masqué", "Crosshair hidden");
         public string StCrosshairPreset(string name) => _lang == "en" ? $"Crosshair: {name}" : $"Viseur : {name}";
         public string StCrosshairReset => S("Viseur réinitialisé", "Crosshair reset");
+
+        // ---------------- Profil local ----------------
+        public string ProfTitle => S("MON PROFIL", "MY PROFILE");
+        public string ProfName => S("Pseudo", "Username");
+        public string ProfNamePlaceholder => S("Ton pseudo", "Your username");
+        public string ProfPhoto => S("Photo de profil", "Profile picture");
+        public string ProfChange => S("Choisir une photo", "Choose a picture");
+        public string ProfRemove => S("Retirer la photo", "Remove the picture");
+        public string ProfSave => S("Enregistrer", "Save");
+        public string ProfCancel => S("Annuler", "Cancel");
+        public string ProfOpen => S("Ouvrir mon profil", "Open my profile");
+        public string ProfAnonymous => S("Pas encore de pseudo", "No username yet");
+        public string ProfFilter => S("Images (*.png;*.jpg;*.jpeg;*.bmp;*.webp)|*.png;*.jpg;*.jpeg;*.bmp;*.webp", "Images (*.png;*.jpg;*.jpeg;*.bmp;*.webp)|*.png;*.jpg;*.jpeg;*.bmp;*.webp");
+        public string ProfNoteLocal => S("Ce profil reste sur ton ordinateur. Il n'y a ni compte, ni serveur, ni envoi de données : le pseudo et la photo sont enregistrés dans le dossier de l'application.", "This profile stays on your computer. There is no account, no server and nothing is sent anywhere: the username and the picture are saved in the application folder.");
+        public string ProfNoteCrop => S("La photo est recadrée au carré depuis son centre et réduite à 160 pixels.", "The picture is cropped square from its centre and scaled down to 160 pixels.");
+        public string StProfSaved => S("Profil enregistré", "Profile saved");
+        public string StProfPhotoFailed => S("Image illisible, photo inchangée", "Unreadable image, picture unchanged");
+
         public string StCrosshairCentred => S("Viseur recentré", "Crosshair re-centred");
 
         // ---------------- Résolution d'écran ----------------
